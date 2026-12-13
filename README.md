@@ -23,6 +23,3 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000
 
 The first startup may download the embedding model. Check the API status in the sidebar before generating responses. The original Streamlit client is available via `streamlit run client.py`.
 
-## Project history
-
-Continues the [team BTP project](https://github.com/Pranav-789/BTP_PROJECT_5th_semester) from the From-Ashutosh working tree at `0d66a3d`, including local dashboard and client changes. The generated training embedding array is omitted. Model weights are included for inference.

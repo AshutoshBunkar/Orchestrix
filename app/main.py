@@ -21,7 +21,7 @@ async def lifespan(app: FastAPI):
     """
     Application Lifespan: Pre-loads neural evaluator models and initializes vector cache.
     """
-    logger.info("Initializing LLM Router Services...")
+    logger.info("Initializing Orchestrix services...")
     try:
         # 1. Preload SentenceTransformer
         get_embedding_service()
@@ -36,14 +36,14 @@ async def lifespan(app: FastAPI):
 
     yield
 
-    logger.info("Shutting down LLM Router API...")
+    logger.info("Shutting down Orchestrix API...")
 
 
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
     description=(
-        "Dual-Agent Deep Learning Router API for dynamic LLM dispatching, "
+        "Orchestrix dual-agent routing API for dynamic LLM dispatching, "
         "semantic vector caching with Qdrant, multi-task scoring on UltraFeedback weights, "
         "and automated response evaluation with LangChain guardrails."
     ),

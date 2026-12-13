@@ -73,7 +73,8 @@ class SemanticCacheService:
     def lookup(
         self,
         prompt_embedding: np.ndarray,
-        threshold: Optional[float] = None
+        threshold: Optional[float] = None,
+        scope: Optional[str] = None
     ) -> Optional[Tuple[Dict, float]]:
         """
         Searches for a similar query with confidence score >= threshold.
@@ -87,7 +88,14 @@ class SemanticCacheService:
         query_vector = prompt_embedding.tolist() if isinstance(prompt_embedding, np.ndarray) else prompt_embedding
 
         try:
+            from qdrant_client.models import Filter, FieldCondition, MatchValue
+            query_filter = None
+            if scope is not None:
+                query_filter = Filter(must=[
+                    FieldCondition(key="metadata.scope", match=MatchValue(value=scope))
+                ])
             search_results = self.client.query_points(
+                query_filter=query_filter,
                 collection_name=self.collection_name,
                 query=query_vector,
                 limit=1,

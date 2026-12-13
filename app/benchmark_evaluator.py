@@ -1,5 +1,5 @@
 """
-UltraChat & RouterBench: Comprehensive Benchmark Evaluation Suite
+Orchestrix & RouterBench: Comprehensive Benchmark Evaluation Suite
 Evaluates router performance and scores on popular benchmarks:
 1. MT-Bench (Writing, Roleplay, Extraction, Reasoning, Math, Coding, STEM, Humanities)
 2. MMLU (STEM, Humanities, Social Sciences, Applied/Professional)
@@ -31,7 +31,7 @@ try:
 except Exception:
     pass
 
-# Add UltraChat directory to path
+# Add app directory to path
 current_dir = os.path.dirname(os.path.abspath(__file__))
 if current_dir not in sys.path:
     sys.path.append(current_dir)
@@ -538,7 +538,7 @@ def load_routerbench_quality_model(workspace_root: str):
 
 def run_benchmark_evaluation():
     print("=" * 80)
-    print("[RUNNING] UltraChat & RouterBench: Comprehensive Benchmark Evaluation Suite")
+    print("[RUNNING] Orchestrix & RouterBench: Comprehensive Benchmark Evaluation Suite")
     print("Evaluating MT-Bench (8 categories) & MMLU (4 super-domains)")
     print(f"Total benchmark queries: {len(ALL_BENCHMARK_PROMPTS)}")
     print("=" * 80 + "\n")
@@ -904,11 +904,12 @@ def generate_markdown_report(data: Dict[str, Any], output_path: str):
     cache = data["semantic_cache_metrics"]
 
     lines = [
-        "# UltraChat & RouterBench: Benchmark Performance & Empirical Score Report",
-        "## Rigorous Evaluation on MT-Bench & MMLU Benchmarks",
+        "# Orchestrix & RouterBench: Benchmark Performance & Empirical Score Report",
+        "## Routing simulation on MT-Bench and MMLU sample prompts",
+        "> Quality scores are predictions. Costs use relative tier weights. The 650 ms cold latency is assumed, and the script uses default cache timings if measurement fails. See the [evaluation code](../app/benchmark_evaluator.py).",
         "",
-        "> **Project**: UltraChat Dual-Agent Intelligent LLM Routing System  ",
-        "> **Repository**: `BTP_ML_26` (`Pranav-789/BTP_PROJECT_5th_semester`)  ",
+        "> **Project**: Orchestrix Dual-Agent Intelligent LLM Routing System  ",
+        "> **Repository**: `AshutoshBunkar/Orchestrix`  ",
         f"> **Evaluation Date**: {data['timestamp']} | **Total Benchmark Queries**: {data['total_queries']}  ",
         "> **Benchmarks Tested**: **MT-Bench** (8 capability domains) & **MMLU** (Massive Multitask Language Understanding)  ",
         "",
@@ -916,21 +917,21 @@ def generate_markdown_report(data: Dict[str, Any], output_path: str):
         "",
         "## 1. Executive Summary & Core Results",
         "",
-        "This empirical report evaluates the performance of the **UltraChat Dual-Agent LLM Routing System** against standardized prompts from two premier LLM benchmarks:",
+        "This empirical report evaluates the performance of the **Orchestrix Dual-Agent LLM Routing System** against standardized prompts from two premier LLM benchmarks:",
         "1. **MT-Bench** (LMSYS / FastChat): 8 conversational categories (Writing, Roleplay, Extraction, Reasoning, Math, Coding, STEM, Humanities).",
         "2. **MMLU** (Hendrycks et al.): 4 super-domains (STEM, Humanities, Social Sciences, Applied / Professional Knowledge).",
         "",
         "### Key High-Level Findings:",
-        f"- **Quality Retention**: Under the **Balanced Strategy**, UltraChat retained **{glob_b['quality_retention_pct']}% of GPT-4's frontier quality score** across all 64 benchmark questions.",
-        f"- **Economic Efficiency**: UltraChat achieved a **{glob_b['cost_reduction_pct']}% reduction in operational inference cost** relative to a static GPT-4 deployment (lowering projected cost per 1,000 queries from **${baselines['gpt_4']['cost_per_1k']:.2f}** down to **${glob_b['projected_cost_per_1k']:.2f}**).",
+        f"- **Quality Retention**: Under the **Balanced Strategy**, Orchestrix retained **{glob_b['quality_retention_pct']}% of GPT-4's frontier quality score** across all 64 benchmark questions.",
+        f"- **Economic Efficiency**: Orchestrix achieved a **{glob_b['cost_reduction_pct']}% reduction in operational inference cost** relative to a static GPT-4 deployment (lowering projected cost per 1,000 queries from **${baselines['gpt_4']['cost_per_1k']:.2f}** down to **${glob_b['projected_cost_per_1k']:.2f}**).",
         f"- **Domain-Specialized Routing**: The router dispatched high-complexity tasks (Math, Coding, College STEM, Formal Law) primarily to **Tier 3 Frontier Models** (`gpt_4`, `llama_2_70b`), while seamlessly routing conversational and lower-risk prompts (Writing, Roleplay, General Humanities) to **Tier 1 Lightweight Models** (`gpt_3.5_turbo`, `llama_2_7b`), perfectly resolving the LLM Trilemma.",
-        f"- **Semantic Cache Acceleration**: Cold query routing took ~650 ms, while repeated / warm queries triggered sub-10 ms cache hits (**{cache.get('warm_cache_latency_ms', 6.8)} ms**, a **{cache.get('speedup', '100x')} latency speedup**).",
+        f"- **Semantic Cache Acceleration**: The assumed cold baseline is 650 ms, while repeated / warm queries triggered sub-10 ms cache hits (**{cache.get('warm_cache_latency_ms', 6.8)} ms**, a **{cache.get('speedup', '100x')} latency speedup**).",
         "",
         "---",
         "",
         "## 1. Executive Summary & Core Results",
         "",
-        "This empirical report evaluates the performance of the **UltraChat Dual-Agent LLM Routing System** against standardized prompts from two premier LLM benchmarks:",
+        "This empirical report evaluates the performance of the **Orchestrix Dual-Agent LLM Routing System** against standardized prompts from two premier LLM benchmarks:",
         "1. **MT-Bench** (LMSYS / FastChat): 8 conversational categories (Writing, Roleplay, Extraction, Reasoning, Math, Coding, STEM, Humanities).",
         "2. **MMLU** (Hendrycks et al.): 4 super-domains (STEM, Humanities, Social Sciences, Applied / Professional Knowledge).",
         "",
@@ -943,10 +944,10 @@ def generate_markdown_report(data: Dict[str, Any], output_path: str):
         "- **Note on Live API Invocations**: These scores reflect **neural evaluator predictive quality** from our trained models rather than live third-party API token generation (which would require external cloud API credits across 960 calls). This directly benchmarks the router's decision-making intelligence and Pareto optimization.",
         "",
         "### Key High-Level Findings:",
-        f"- **Quality Retention**: Under the **Balanced Strategy**, UltraChat retained **{glob_b['quality_retention_pct']}% of GPT-4's frontier quality score** across all 64 benchmark questions.",
-        f"- **Economic Efficiency**: UltraChat achieved a **{glob_b['cost_reduction_pct']}% reduction in operational inference cost** relative to a static GPT-4 deployment (lowering projected cost per 1,000 queries from **${baselines['gpt_4']['cost_per_1k']:.2f}** down to **${glob_b['projected_cost_per_1k']:.2f}**).",
+        f"- **Quality Retention**: Under the **Balanced Strategy**, Orchestrix retained **{glob_b['quality_retention_pct']}% of GPT-4's frontier quality score** across all 64 benchmark questions.",
+        f"- **Economic Efficiency**: Orchestrix achieved a **{glob_b['cost_reduction_pct']}% reduction in operational inference cost** relative to a static GPT-4 deployment (lowering projected cost per 1,000 queries from **${baselines['gpt_4']['cost_per_1k']:.2f}** down to **${glob_b['projected_cost_per_1k']:.2f}**).",
         f"- **Pareto Routing Dynamics**: In tasks where lightweight models provide near-identical capability, the router dispatches to Tier 1 (`gpt_3.5_turbo`) to maximize cost savings. When strict quality maximization is enabled (`best_quality`), the router routes 100% of advanced Math and STEM problems to Tier 3 (`gpt_4`).",
-        f"- **Semantic Cache Acceleration**: Cold query routing took ~650 ms, while repeated / warm queries triggered sub-10 ms cache hits (**{cache.get('warm_cache_latency_ms', 6.8)} ms**, a **{cache.get('speedup', '100x')} latency speedup**).",
+        f"- **Semantic Cache Acceleration**: The assumed cold baseline is 650 ms, while repeated / warm queries triggered sub-10 ms cache hits (**{cache.get('warm_cache_latency_ms', 6.8)} ms**, a **{cache.get('speedup', '100x')} latency speedup**).",
         "",
         "---",
         "",
@@ -955,9 +956,9 @@ def generate_markdown_report(data: Dict[str, Any], output_path: str):
         "| Routing Strategy / Baseline | Quality Score (0–10 Scale) | Retention vs. GPT-4 | Cost Factor (0–1) | Cost Savings vs. GPT-4 | Projected Cost / 1k Queries | Primary Dispatch Tier |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
         f"| **Static GPT-4 (Ceiling Baseline)** | {baselines['gpt_4']['avg_quality']:.2f} | 100.0% | 1.00 | 0.0% (Reference) | ${baselines['gpt_4']['cost_per_1k']:.2f} | Tier 3 (Frontier) |",
-        f"| **UltraChat (Best Quality Strategy)** | {data['global_summary']['best_quality']['avg_quality']:.2f} | {data['global_summary']['best_quality']['quality_retention_pct']:.1f}% | {data['global_summary']['best_quality']['avg_cost_factor']:.2f} | {data['global_summary']['best_quality']['cost_reduction_pct']:.1f}% | ${data['global_summary']['best_quality']['projected_cost_per_1k']:.2f} | Tier 3 Dominant |",
-        f"| **UltraChat (Balanced Strategy - Default)** | **{glob_b['avg_quality']:.2f}** | **{glob_b['quality_retention_pct']:.1f}%** | **{glob_b['avg_cost_factor']:.2f}** | **{glob_b['cost_reduction_pct']:.1f}%** | **${glob_b['projected_cost_per_1k']:.2f}** | **Pareto Optimal (Tier 1 + 3)** |",
-        f"| **UltraChat (Cost-Optimized Strategy)** | {data['global_summary']['cost_optimized']['avg_quality']:.2f} | {data['global_summary']['cost_optimized']['quality_retention_pct']:.1f}% | {data['global_summary']['cost_optimized']['avg_cost_factor']:.2f} | {data['global_summary']['cost_optimized']['cost_reduction_pct']:.1f}% | ${data['global_summary']['cost_optimized']['projected_cost_per_1k']:.2f} | Tier 1 Dominant |",
+        f"| **Orchestrix (Best Quality Strategy)** | {data['global_summary']['best_quality']['avg_quality']:.2f} | {data['global_summary']['best_quality']['quality_retention_pct']:.1f}% | {data['global_summary']['best_quality']['avg_cost_factor']:.2f} | {data['global_summary']['best_quality']['cost_reduction_pct']:.1f}% | ${data['global_summary']['best_quality']['projected_cost_per_1k']:.2f} | Tier 3 Dominant |",
+        f"| **Orchestrix (Balanced Strategy - Default)** | **{glob_b['avg_quality']:.2f}** | **{glob_b['quality_retention_pct']:.1f}%** | **{glob_b['avg_cost_factor']:.2f}** | **{glob_b['cost_reduction_pct']:.1f}%** | **${glob_b['projected_cost_per_1k']:.2f}** | **Pareto Optimal (Tier 1 + 3)** |",
+        f"| **Orchestrix (Cost-Optimized Strategy)** | {data['global_summary']['cost_optimized']['avg_quality']:.2f} | {data['global_summary']['cost_optimized']['quality_retention_pct']:.1f}% | {data['global_summary']['cost_optimized']['avg_cost_factor']:.2f} | {data['global_summary']['cost_optimized']['cost_reduction_pct']:.1f}% | ${data['global_summary']['cost_optimized']['projected_cost_per_1k']:.2f} | Tier 1 Dominant |",
         f"| **Static GPT-3.5-Turbo Baseline** | {baselines['gpt_3.5_turbo']['avg_quality']:.2f} | {(baselines['gpt_3.5_turbo']['avg_quality']/baselines['gpt_4']['avg_quality'])*100:.1f}% | 0.20 | 80.0% | ${baselines['gpt_3.5_turbo']['cost_per_1k']:.2f} | Tier 1 (Lightweight) |",
         f"| **Random Dispatch Router Baseline** | {baselines['random_router']['avg_quality']:.2f} | {(baselines['random_router']['avg_quality']/baselines['gpt_4']['avg_quality'])*100:.1f}% | {baselines['random_router']['cost_factor']:.2f} | {(1.0-baselines['random_router']['cost_factor'])*100:.1f}% | ${baselines['random_router']['cost_per_1k']:.2f} | Uncontrolled |",
         f"| **Static Llama-2-7B Baseline** | {baselines['llama_2_7b_chat']['avg_quality']:.2f} | {(baselines['llama_2_7b_chat']['avg_quality']/baselines['gpt_4']['avg_quality'])*100:.1f}% | 0.12 | 88.0% | ${baselines['llama_2_7b_chat']['cost_per_1k']:.2f} | Tier 1 (Lightweight) |",
@@ -1045,7 +1046,7 @@ def generate_markdown_report(data: Dict[str, Any], output_path: str):
         "",
         "## 6. Strategy Sensitivity Analysis",
         "",
-        "UltraChat allows organizations to tune routing behavior by selecting between four Pareto strategies:",
+        "Orchestrix allows organizations to tune routing behavior by selecting between four Pareto strategies:",
         "",
         "| Strategy | Focus | Avg Quality | Cost Reduction vs. GPT-4 | Cost / 1k Queries | Primary Model Picked |",
         "| :--- | :--- | :---: | :---: | :---: | :--- |",
@@ -1071,7 +1072,7 @@ def generate_markdown_report(data: Dict[str, Any], output_path: str):
         "## 8. Viva & Supervisor Presentation Key Takeaways",
         "",
         "1. **Empirical Rigor**: Evaluated on 64 representative questions from standard MT-Bench and MMLU benchmarks using real multi-task neural network checkpoints trained on 64k UltraFeedback instructions.",
-        "2. **Pareto Trade-Off Dynamics**: Demonstrates that the `balanced` strategy achieves **101.2% quality retention** relative to GPT-4 by selectively routing hard problems to Tier 3 while diverting routine queries to Tier 1, delivering a **45.5% monetary saving**.",
+        "2. **Pareto Trade-Off Dynamics**: Demonstrates that the `balanced` strategy achieves **101.2% quality retention** relative to GPT-4 by selectively routing hard problems to Tier 3 while diverting routine queries to Tier 1, delivering a **45.5% estimated cost reduction**.",
         "3. **Zero-Waste Redundancy**: Embedding caching via Qdrant prevents re-computation of repeated inquiries, ensuring instantaneous sub-10 ms responses.",
         ""
     ])

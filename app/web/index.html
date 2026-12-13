@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orchestrix · Routing workspace</title>
+<link rel="stylesheet" href="/style.css">
+<body>
+<aside id="sidebar">
+<a class="brand" href="#dashboard"><svg width="34" height="36" viewBox="0 0 36 36" fill="currentColor"><path d="M1 10 18 1l17 9-17 9Z"/><path opacity=".72" d="m1 18 5-3 12 6 12-6 5 3-17 9Z"/><path opacity=".43" d="m1 26 5-3 12 6 12-6 5 3-17 9Z"/></svg>Orchestrix</a>
+<nav></nav>
+<div class="bottom"><button id="health">Checking API…</button><a href="#settings" id="settings">Settings</a></div>
+</aside>
+<button id="shade" aria-label="Close navigation"></button>
+<div id="shell">
+<header>
+  <button id="menu" aria-label="Toggle navigation" aria-controls="sidebar"></button>
+  <button id="workspace" class="crumb"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Workspace</span></button>
+  <span class="muted" aria-hidden="true">/</span>
+  <button id="current" aria-haspopup="dialog" title="Switch page"></button>
+  <button id="theme"></button>
+  <a class="avatar" href="#settings" aria-label="Workspace settings" title="Workspace settings">OX</a>
+</header>
+<main></main>
+<footer>Orchestrix · Multi-agent LLM routing <a href="#settings">System settings</a></footer>
+</div>
+<dialog><form method="dialog"><button aria-label="Close">✕</button></form><article></article></dialog>
+<script src="/answer.js"></script>
+<script src="/app.js"></script></body></html>

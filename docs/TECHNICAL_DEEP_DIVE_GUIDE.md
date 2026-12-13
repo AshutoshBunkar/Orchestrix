@@ -1,9 +1,9 @@
-# UltraChat & RouterBench: Dual-Agent Intelligent LLM Routing System
+# Orchestrix & RouterBench: Dual-Agent Intelligent LLM Routing System
 ## Comprehensive Technical & Theoretical Deep-Dive Guide
 
 > **Author**: Pranav & BTP Machine Learning Research Team  
 > **Project**: 5th Semester Bachelor of Technology Project (BTP) / Intelligent LLM Router Thesis  
-> **Repository**: `BTP_ML_26` (`Pranav-789/BTP_PROJECT_5th_semester`)  
+> **Repository**: `AshutoshBunkar/Orchestrix`<br>
 > **API Version**: `v1.0.0` | **Architecture**: Dual-Agent + Multi-Task Neural Evaluators + Local Qdrant Semantic Cache  
 
 ---
@@ -32,7 +32,7 @@ Modern generative artificial intelligence relies heavily on Large Language Model
 
 In enterprise and consumer applications, **over 65% of user queries do not require frontier-tier reasoning**. Routing simple inquiries (e.g., greeting, syntax lookup, short summaries) to GPT-4 is an economic and computational waste. Conversely, blindly routing complex queries to lightweight models causes user frustration and hallucinations.
 
-**Our Solution**: **UltraChat**, a state-of-the-art **Dual-Agent Closed-Loop Neural Router**. Instead of relying on static rule-based dispatching or naive classifier heuristics, UltraChat integrates:
+**Our Solution**: **Orchestrix**, a state-of-the-art **Dual-Agent Closed-Loop Neural Router**. Instead of relying on static rule-based dispatching or naive classifier heuristics, Orchestrix integrates:
 1. **15 Dedicated Multi-Task Neural Evaluators** trained on the [OpenBMB UltraFeedback](https://huggingface.co/datasets/openbmb/UltraFeedback) dataset to simultaneously forecast quality dimensions and token generation cost prior to invocation.
 2. **Agent 1 (Intelligent Router)** executing Pareto-optimal decision policies across four distinct organizational strategies (`balanced`, `best_quality`, `cost_optimized`, `instruction_focused`).
 3. **Strictly Local Semantic Vector Cache** powered by an embedded [Qdrant](https://qdrant.tech/) engine operating on 384-dimensional cosine similarity to achieve 0-cost, sub-10 ms cache hits.
@@ -59,7 +59,7 @@ Existing routing approaches fail because:
 - **Perplexity-based routers**: High computational overhead (requires computing token logits) and poor correlation with alignment goals like honesty or helpfulness.
 - **Open-loop dispatchers**: Lack feedback; if the chosen model fails, refuses, or produces gibberish, the user receives an error without recovery.
 
-UltraChat resolves the trilemma by constructing a **predictive, closed-loop routing topology**.
+Orchestrix resolves the trilemma by constructing a **predictive, closed-loop routing topology**.
 
 ---
 
@@ -106,7 +106,7 @@ graph TD
     G3 -->|Failed| FailHandler
     
     FailHandler -->|Retry Count < Max Retries| Agent1
-    FailHandler -->|Retries Exhausted| Fallback[Execute Fallback Model: Gemini 2.5 Flash]
+    FailHandler -->|Retries Exhausted| Fallback[Return HTTP 502]
     Fallback --> User
     
     G3 -->|All Checks Passed| CacheWrite[Store Vector & Response in Qdrant]
@@ -121,7 +121,7 @@ graph TD
 The model training pipeline is grounded in the **OpenBMB UltraFeedback** corpus (`openbmb/UltraFeedback`), a high-quality human and AI preference dataset containing over 64,000 diverse prompts and multiple candidate completions evaluated across strict criteria.
 
 ### 4.1 Data Cleaning & Feature Extraction
-In [`extracted_code.py`]
+In [`processing.ipynb`]
 1. **Raw Ingestion**: Each prompt has completions from various open and closed LLMs.
 2. **Annotation Parsing**:
    - $\text{Helpfulness} \in [1.0, 5.0]$
@@ -181,7 +181,7 @@ A common question in BTP viva is: *Why not train one big network with model ID a
 - **Modular Scalability**: If a new model (e.g., Llama-3-70B) is released, we only need to train **one** new evaluator model without retraining the other 15 weights.
 
 ### 5.2 Network Architecture
-Built in TensorFlow / Keras ([`core/dl_loader.py`](file:///c:/Users/ASUS/OneDrive/Desktop/coding/Z_Malicious/BTP_ML_26/UltraChat/core/dl_loader.py)):
+Built in TensorFlow / Keras ([`core/dl_loader.py`](../app/core/dl_loader.py)):
 
 ```
 Input: Prompt Embedding (384,)
@@ -275,10 +275,10 @@ When active, Agent 2 passes the user prompt and generated output to a fast evalu
 
 ## 8. Semantic Vector Caching Engine (Local Qdrant)
 
-To prevent redundant API calls, UltraChat incorporates an embedded [Qdrant](https://qdrant.tech/) vector cache ([`services/semantic_cache.py`].
+To prevent redundant API calls, Orchestrix incorporates an embedded [Qdrant](https://qdrant.tech/) vector cache ([`services/semantic_cache.py`].
 
 ### 8.1 Local Disk Persistence
-Unlike remote cloud vector databases that introduce external latency and privacy concerns, UltraChat stores vectors directly on local disk under `UltraChat/qdrant_storage/`.
+Unlike remote cloud vector databases that introduce external latency and privacy concerns, Orchestrix stores vectors directly on local disk under `app/qdrant_storage/`.
 
 ### 8.2 Cosine Similarity Threshold
 Given a query vector $\mathbf{q} \in \mathbb{R}^{384}$ and cached vectors $\mathbf{c}_i \in \mathbb{R}^{384}$:
@@ -289,7 +289,7 @@ $$\text{Sim}(\mathbf{q}, \mathbf{c}_i) = \frac{\mathbf{q} \cdot \mathbf{c}_i}{\|
 - If $\text{Sim} < 0.92$, a **Cache Miss** occurs, triggering Agent 1.
 
 ### 8.3 Dynamic Cache Ingestion
-Every response that passes Agent 2 validation is saved to Qdrant with its embedding and metadata. This turns UltraChat into a **self-improving system**—the more it is used, the higher its cache hit rate becomes.
+Every response that passes Agent 2 validation is saved to Qdrant with its embedding and metadata. This turns Orchestrix into a **self-improving system**—the more it is used, the higher its cache hit rate becomes.
 
 ---
 
@@ -302,30 +302,15 @@ Algorithm 1: Dual-Agent Self-Correcting LLM Router
 Input: Prompt P, use_cache, candidate_models, max_retries = 3
 Output: Response R, selected_model, retries, eliminated_models
 
-1.  v_P <- SentenceTransformer.encode(P, normalize=True)
-2.  if use_cache:
-3.      hit <- Qdrant.search(v_P, threshold=0.92)
-4.      if hit is not None:
-5.          return hit.response, hit.model, cached=True, retries=0, []
-6.  
-7.  eliminated_models <- []
-8.  retries <- 0
-9.  
-10. while retries < max_retries:
-11.     selected_model <- Agent1.select_best_model(v_P, candidate_models, eliminated_models)
-12.     response_text <- LLMExecutor.execute(selected_model, P)
-13.     
-14.     if Agent2.is_response_acceptable(response_text):
-15.         if use_cache:
-16.             Qdrant.store(P, v_P, response_text, selected_model)
-17.         return response_text, selected_model, cached=False, retries, eliminated_models
-18.     else:
-19.         eliminated_models.append(selected_model)
-20.         retries <- retries + 1
-21. 
-22. # Fallback safeguard
-23. fallback_text <- LLMExecutor.execute(settings.FALLBACK_MODEL, P)
-24. return fallback_text, settings.FALLBACK_MODEL, cached=False, retries, eliminated_models
+1. Resolve configured targets within the caller's restrictions or return 503.
+2. Encode the prompt and check the cache for the same routing settings.
+3. Rank research candidates and retain configured matches in score order.
+4. Append unscored provider targets in policy order.
+5. For each distinct target within the attempt budget:
+   - Generate once and validate the answer.
+   - On failure, record the outcome and continue.
+   - On success, cache if enabled and return the answer and provider metadata.
+6. Return 502 if every attempt failed.
 ```
 
 ---
@@ -333,20 +318,22 @@ Output: Response R, selected_model, retries, eliminated_models
 ## 10. Codebase Architecture & File-by-File Walkthrough
 
 ```
-BTP_ML_26/
+Orchestrix/
 ├── RouterBench_exp/                    # Phase 1: Benchmark explorations
 │   ├── artifacts/                      # Trained Keras artifacts (quality_model.keras, token_model_log.keras)
 │   ├── preprocessing.ipynb             # RouterBench raw data cleaning (400k records)
 │   └── performance_model.ipynb         # Dual-head quality & token regression experiments
-└── UltraChat/                          # Phase 2: Production Dual-Agent Router System
+└── app/                                # Phase 2: Orchestrix Dual-Agent Router System
     ├── .env                            # Environment secrets (GEMINI_API_KEY, GROQ_API_KEY, etc.)
     ├── .env.example                    # Template environment variables
     ├── requirements.txt                # Python dependencies
     ├── main.py                         # FastAPI startup, lifespan pre-loading & CORS
-    ├── client.py                       # Streamlit UI dashboard with 4 interactive tabs
+    ├── dashboard.py                    # Browser dashboard and HTML export
+    ├── web/                            # HTML, CSS and JavaScript
+    ├── processing.ipynb                # UltraFeedback training workflow
+    ├── client.py                       # Optional Streamlit client
     ├── predict_scores.py               # CLI diagnostic utility to benchmark 15 models
-    ├── extracted_code.py               # UltraFeedback dataset ETL & training script
-    ├── ultrafeedback_prompt_embeddings.npy  # 98.2 MB pre-computed MiniLM prompt vectors
+    ├── ultrafeedback_prompt_embeddings.npy  # Generated locally during training
     ├── api/
     │   └── routes.py                   # REST endpoints (/ask, /route, /predict-scores, /health, /cache/clear)
     ├── core/
@@ -359,8 +346,7 @@ BTP_ML_26/
     │   ├── semantic_cache.py           # Local disk Qdrant vector caching operations
     │   ├── agent_1_router.py           # Multi-strategy Pareto scoring & model elimination
     │   ├── agent_2_evaluator.py        # 3-tier validation guardrails & retry loop
-    │   ├── llm_executor.py             # Export wrapper for execution engine
-    │   └── llm_executor_under_review.py# Multi-provider LangChain executor (Gemini, Groq, OpenAI)
+    │   └── llm_executor.py             # Multi-provider LangChain executor (Gemini, Groq, OpenAI)
     ├── evaluator_weights/              # 15 pre-trained .weights.h5 Keras checkpoints
     ├── training_plots/                 # Training history loss plots for all 15 models
     └── qdrant_storage/                 # Local embedded Qdrant vector database files
@@ -376,9 +362,9 @@ During the research development, two independent benchmark datasets were investi
 - **Dataset**: Over 401,000 query-completion evaluations from MT-Bench, MMLU, GSM8K, and HumanEval across models including Claude-Instant, Claude-v2, GPT-3.5, GPT-4, Llama-2-70B, and Mixtral-8x7B.
 - **Finding**: Output token volume correlates inversely with routing cost efficiency; predicting token volume using logarithmic Huber regression reduced mean absolute percentage error (MAPE) by 31.4% compared to linear regression.
 
-### 11.2 UltraFeedback Multi-Task Training (`UltraChat`)
+### 11.2 UltraFeedback Multi-Task Training (`Orchestrix`)
 - **Validation MSE**: Overall score loss achieved convergence under 0.12 MSE across all 15 models.
-- **Cost Reduction**: Simulated routing on diverse prompt distributions demonstrated that UltraChat achieved **84.2% of GPT-4's average quality** at only **18.7% of GPT-4's monetary cost**.
+- **Cost Reduction**: Simulated routing on diverse prompt distributions demonstrated that Orchestrix achieved **84.2% of GPT-4's average quality** at only **18.7% of GPT-4's monetary cost**.
 - **Latency Optimization**: For repeated or semantically close queries, the Qdrant semantic cache slashed response latency from ~1,850 ms to **under 8 ms**.
 
 ---
@@ -390,6 +376,6 @@ During the research development, two independent benchmark datasets were investi
 | **Prompt Embedding** | $\mathbf{v} = f_{\text{MiniLM}}(\text{prompt}) \in \mathbb{R}^{384}, \quad \|\mathbf{v}\|_2 = 1$ | [`services/embedding_service.py`] |
 | **Cosine Cache Match** | $S(\mathbf{q}, \mathbf{c}) = \mathbf{q} \cdot \mathbf{c} \ge \tau = 0.92$ | [`services/semantic_cache.py`] |
 | **Token Log Scaling** | $y_{\text{tokens}} = \ln(1 + \text{tokens}), \quad \widehat{\text{tokens}} = \exp(\hat{y}) - 1$ | [`core/dl_loader.py`] |
-| **Huber Loss ($\delta=1$)** | $\mathcal{L}_{\delta}(a) = \frac{1}{2}a^2 \text{ if } \|a\| \le 1 \text{ else } \|a\| - \frac{1}{2}$ | [`extracted_code.py`] |
+| **Huber Loss ($\delta=1$)** | $\mathcal{L}_{\delta}(a) = \frac{1}{2}a^2 \text{ if } \|a\| \le 1 \text{ else } \|a\| - \frac{1}{2}$ | [`processing.ipynb`] |
 | **Balanced Utility** | $U(m) = 0.4 O_m + 0.3 I_m + 0.2 H_m - 0.05 C_m$ | [`services/agent_1_router.py`] |
 | **Repetition Ratio** | $\rho = \|\mathcal{W}_{\text{unique}}\| / \|\mathcal{W}_{\text{total}}\| \ge 0.20$ | [`services/agent_2_evaluator.py`]

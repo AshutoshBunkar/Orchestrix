@@ -3,72 +3,23 @@ import requests
 import pandas as pd
 import streamlit as st
 
-# Configure page setup
-st.set_page_config(
-    page_title="UltraChat | Dual-Agent LLM Router",
-    page_icon="🧠",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
+st.set_page_config(page_title="Orchestrix | Routing workspace", page_icon="â†—", layout="wide")
 
-# Custom Styling
-st.markdown(
-    """
-    <style>
-    .main-header {
-        font-size: 2.3rem;
-        font-weight: 700;
-        background: linear-gradient(120deg, #2563eb, #7c3aed, #db2777);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin-bottom: 0.2rem;
-    }
-    .sub-header {
-        font-size: 1.05rem;
-        color: #64748b;
-        margin-bottom: 1.5rem;
-    }
-    .metric-card {
-        background-color: #f8fafc;
-        border-radius: 10px;
-        padding: 1rem;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-    .badge-cache-hit {
-        background-color: #dcfce7;
-        color: #15803d;
-        padding: 0.25rem 0.6rem;
-        border-radius: 9999px;
-        font-weight: 600;
-        font-size: 0.85rem;
-    }
-    .badge-cache-miss {
-        background-color: #f1f5f9;
-        color: #475569;
-        padding: 0.25rem 0.6rem;
-        border-radius: 9999px;
-        font-weight: 600;
-        font-size: 0.85rem;
-    }
-    .badge-model {
-        background-color: #ede9fe;
-        color: #6d28d9;
-        padding: 0.25rem 0.6rem;
-        border-radius: 9999px;
-        font-weight: 600;
-        font-size: 0.85rem;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+st.markdown("""
+<style>
+[data-testid="stMainBlockContainer"] {max-width: 74rem; padding-top: 2.5rem;}
+[data-testid="stSidebar"] {border-right: 1px solid #69898155;}
+h1, h2, h3 {font-family: "Instrument Serif", Georgia, serif;}
+[data-testid="stMetric"] {border: 1px solid #69898166; border-top: 3px solid #178575;
+    border-radius: .6rem; padding: .8rem; height: 100%;}
+.stButton button[kind="primary"] {background: #14675d; border-color: #14675d; color: white;}
+</style>
+""", unsafe_allow_html=True)
 
-# Sidebar Configuration
 with st.sidebar:
-    st.image("https://img.icons8.com/isometric/100/artificial-intelligence.png", width=70)
-    st.title("Settings & Control")
-
+    st.title("Orchestrix")
+    workspace = st.radio("Workspace", ["Model comparison", "Prompt studio", "Retry inspector", "Model directory"])
+    st.divider()
     backend_url = st.text_input("Backend API URL", value="http://localhost:8000").rstrip("/")
 
     # Live Health Check
@@ -84,7 +35,7 @@ with st.sidebar:
             continue
 
     if health_data:
-        st.success("API Backend: Connected (Healthy)")
+        st.success("Backend connected")
         with st.expander("System Diagnostic Details", expanded=False):
             st.write(f"**Loaded Models:** {health_data.get('evaluator_models_loaded', 0)}/15")
             st.write(f"**Local Vector Cache:** {'Active' if health_data.get('vector_cache_active') else 'Inactive'}")
@@ -124,35 +75,9 @@ with st.sidebar:
         except Exception as err:
             st.error(f"Error: {err}")
 
-# App Header
-st.markdown('<div class="main-header">UltraChat Intelligent Router</div>', unsafe_allow_html=True)
-st.markdown(
-    '<div class="sub-header">'
-    "Dual-Agent Architecture: Multi-Task TensorFlow Evaluators + Local Qdrant Semantic Cache + Agent 2 Self-Correction"
-    "</div>",
-    unsafe_allow_html=True,
-)
+st.title(workspace)
 
-# Tabs
-tab1, tab2, tab3, tab4 = st.tabs(
-    [
-        "Interactive Dual-Agent Pipeline",
-        "Fast Self-Correction Loop (/ask)",
-        "Neural Evaluator Benchmark (/predict-scores)",
-        "Architecture & Model Roster",
-    ]
-)
-
-# ---------------------------------------------------------
-# TAB 1: Detailed Interactive Dual-Agent Pipeline
-# ---------------------------------------------------------
-with tab1:
-    st.markdown("### Test Dynamic Prompt Routing")
-    st.write(
-        "Submits your query through the complete dual-agent pipeline: checks local semantic cache, "
-        "predicts scores with 15 multi-task neural networks, routes to the Pareto-optimal LLM, and applies Agent 2 guardrails."
-    )
-
+if workspace == "Prompt studio":
     # Sample prompt buttons
     st.markdown("**Sample Prompts:**")
     col_p1, col_p2, col_p3, col_p4 = st.columns(4)
@@ -185,23 +110,7 @@ with tab1:
         force_model_choice = st.selectbox(
             "Optional Model Override (Bypass routing for comparison):",
             options=["None (Let Agent 1 Decide)"]
-            + [
-                "gpt_4",
-                "gpt_3.5_turbo",
-                "llama_2_70b_chat",
-                "llama_2_13b_chat",
-                "llama_2_7b_chat",
-                "falcon_40b_instruct",
-                "vicuna_33b",
-                "wizardlm_70b",
-                "wizardlm_13b",
-                "wizardlm_7b",
-                "ultralm_65b",
-                "ultralm_13b",
-                "mpt_30b_chat",
-                "starchat",
-                "alpaca_7b",
-            ],
+            + list((health_data or {}).get("generation_targets", {})),
             index=0,
         )
 
@@ -225,9 +134,13 @@ with tab1:
                     "force_model": None if "None" in force_model_choice else force_model_choice,
                 }
                 try:
-                    resp = requests.post(f"{backend_url}/api/v1/route", json=payload, timeout=60)
+                    resp = requests.post(f"{backend_url}/api/v1/route", json=payload, timeout=150)
                     if resp.status_code == 200:
                         data = resp.json()
+                        meta = data.get("metadata", {})
+                        st.caption(f"Provider: {meta.get('provider')} • Requested: {meta.get('requested_model')} • Reported: {meta.get('reported_model') or 'Unconfirmed'}")
+                        with st.expander("Generation attempts"):
+                            st.json(meta.get("attempts", []))
                         elapsed_total = round((time.time() - start_clock) * 1000, 1)
 
                         # Top Highlights
@@ -236,7 +149,7 @@ with tab1:
                             st.metric("Selected Model", data.get("selected_model", "Unknown"))
                         with c2:
                             is_cached = data.get("cached", False)
-                            st.metric("Cache Status", "HIT (0 LLM Cost)" if is_cached else "MISS (Live LLM)")
+                            st.metric("Cache Status", "HIT (0 LLM Cost)" if is_cached else "Miss")
                         with c3:
                             st.metric("Total Latency", f"{data.get('latency_ms', elapsed_total)} ms")
                         with c4:
@@ -306,12 +219,12 @@ with tab1:
 # ---------------------------------------------------------
 # TAB 2: Fast Self-Correction Loop (/api/v1/ask)
 # ---------------------------------------------------------
-with tab2:
-    st.markdown("### Thesis Flowchart Self-Correction Loop (`POST /api/v1/ask`)")
+if workspace == "Retry inspector":
+
     st.write(
         "Runs the automated self-correction loop: "
         "1. Check Semantic Cache $\\rightarrow$ "
-        "2. Agent 1 Selects Best LLM $\\rightarrow$ "
+        "2. Choose a configured target $\\rightarrow$ "
         "3. Live Execution $\\rightarrow$ "
         "4. Agent 2 Evaluates $\\rightarrow$ "
         "5. If rejected, penalizes and eliminates model, retrying with next best candidate."
@@ -343,10 +256,14 @@ with tab2:
                             "use_cache": use_cache,
                             "max_retries": max_retries_input,
                         },
-                        timeout=60,
+                        timeout=150,
                     )
                     if ask_resp.status_code == 200:
                         ask_data = ask_resp.json()
+                        meta = ask_data.get("metadata", {})
+                        st.caption(f"Provider: {meta.get('provider')} • Requested: {meta.get('requested_model')} • Reported: {meta.get('reported_model') or 'Unconfirmed'}")
+                        with st.expander("Generation attempts"):
+                            st.json(meta.get("attempts", []))
                         a1, a2, a3 = st.columns(3)
                         with a1:
                             st.metric("Final Model Selected", ask_data.get("selected_model"))
@@ -371,8 +288,8 @@ with tab2:
 # ---------------------------------------------------------
 # TAB 3: Neural Evaluator Benchmark (/api/v1/predict-scores)
 # ---------------------------------------------------------
-with tab3:
-    st.markdown("### Predict Evaluator Scores Across 15 Models (`POST /api/v1/predict-scores`)")
+if workspace == "Model comparison":
+
     st.write(
         "Runs the query embedding through all 15 trained TensorFlow neural network weights without invoking "
         "any LLM generation APIs. Inspect the multi-head metrics predicted for each model."
@@ -417,48 +334,10 @@ with tab3:
 # ---------------------------------------------------------
 # TAB 4: Architecture & Model Roster
 # ---------------------------------------------------------
-with tab4:
-    st.markdown("### Dual-Agent System Architecture")
-    st.markdown(
-        """
-        ```mermaid
-        graph TD
-            A[User Prompt] --> B[Generate 384-d Embedding]
-            B --> C{Local Qdrant Semantic Cache}
-            C -- Cosine >= 0.92 -- > D[Instant Cache Hit Response]
-            C -- Cache Miss --> E[Agent 1: Intelligent Router]
-            E --> F[15 Multi-Task TF Evaluators]
-            F --> G[Pareto Strategy Scoring]
-            G --> H[Candidate Model Selected]
-            H --> I[LLM Executor: Gemini / Groq / HF]
-            I --> J[Agent 2: Evaluator Guardrail]
-            J -- Passes Validation --> K[Store in Local Vector DB & Return]
-            J -- Rejection / Failure --> L[Eliminate Model & Retry Loop]
-            L --> E
-        ```
-        """
-    )
-
-    st.markdown("---")
-    st.subheader("15 Supported LLMs & Operational Tiers")
-    st.markdown(
-        """
-        | Operational Tier | Model Identifier | Execution Target / Proxy | Cost Factor |
-        | :--- | :--- | :--- | :--- |
-        | **Tier 1 (Low Latency)** | `alpaca_7b` | Groq / HuggingFace | 0.10 |
-        | **Tier 1 (Low Latency)** | `llama_2_7b_chat` | Groq (`llama-3.1-8b-instant`) | 0.12 |
-        | **Tier 1 (Low Latency)** | `wizardlm_7b` | Groq (`llama-3.1-8b-instant`) | 0.12 |
-        | **Tier 1 (Low Latency)** | `starchat` | Groq / HuggingFace | 0.15 |
-        | **Tier 1 (Low Latency)** | `gpt_3.5_turbo` | Google Gemini (`gemini-2.5-flash-lite`) | 0.20 |
-        | **Tier 2 (Medium)** | `llama_2_13b_chat` | Groq (`llama-3.1-8b-instant`) | 0.35 |
-        | **Tier 2 (Medium)** | `ultralm_13b` | Groq (`llama-3.1-8b-instant`) | 0.35 |
-        | **Tier 2 (Medium)** | `wizardlm_13b` | Groq (`llama-3.1-8b-instant`) | 0.35 |
-        | **Tier 2 (Medium)** | `mpt_30b_chat` | Groq (`llama-3.3-70b-versatile`) | 0.50 |
-        | **Tier 2 (Medium)** | `vicuna_33b` | Groq (`llama-3.3-70b-versatile`) | 0.55 |
-        | **Tier 3 (High Quality)** | `falcon_40b_instruct` | Groq (`llama-3.3-70b-versatile`) | 0.70 |
-        | **Tier 3 (High Quality)** | `ultralm_65b` | Groq (`llama-3.3-70b-versatile`) | 0.85 |
-        | **Tier 3 (High Quality)** | `llama_2_70b_chat` | Groq (`llama-3.3-70b-versatile`) | 0.90 |
-        | **Tier 3 (High Quality)** | `wizardlm_70b` | Groq (`llama-3.3-70b-versatile`) | 0.90 |
-        | **Tier 3 (High Quality)** | `gpt_4` | Google Gemini (`gemini-2.5-flash`) | 1.00 |
-        """
-    )
+if workspace == "Model directory":
+    st.write("Agent 1 ranks candidate models. Agent 2 checks generated answers and can trigger a retry.")
+    st.subheader("Configured generation targets")
+    st.json((health_data or {}).get("generation_targets", {}))
+    st.subheader("Research candidates")
+    st.caption("These scoring checkpoints do not guarantee live access.")
+    st.write((health_data or {}).get("loaded_models", []))

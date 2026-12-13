@@ -1,8 +1,9 @@
-# UltraChat & RouterBench: Benchmark Performance & Empirical Score Report
-## Rigorous Evaluation on MT-Bench & MMLU Benchmarks
+# Orchestrix & RouterBench: Benchmark Performance & Empirical Score Report
+## Routing simulation on MT-Bench and MMLU sample prompts
+> Quality scores are predictions. Costs use relative tier weights. The 650 ms cold latency is assumed, and the script uses default cache timings if measurement fails. See the [evaluation code](../app/benchmark_evaluator.py).
 
-> **Project**: UltraChat Dual-Agent Intelligent LLM Routing System  
-> **Repository**: `BTP_ML_26` (`Pranav-789/BTP_PROJECT_5th_semester`)  
+> **Project**: Orchestrix Dual-Agent Intelligent LLM Routing System<br>
+> **Repository**: `AshutoshBunkar/Orchestrix`<br>
 > **Evaluation Date**: 2026-10-23T15:32:54Z | **Total Benchmark Queries**: 64  
 > **Benchmarks Tested**: **MT-Bench** (8 capability domains) & **MMLU** (Massive Multitask Language Understanding)  
 
@@ -10,21 +11,21 @@
 
 ## 1. Executive Summary & Core Results
 
-This empirical report evaluates the performance of the **UltraChat Dual-Agent LLM Routing System** against standardized prompts from two premier LLM benchmarks:
+This empirical report evaluates the performance of the **Orchestrix Dual-Agent LLM Routing System** against standardized prompts from two premier LLM benchmarks:
 1. **MT-Bench** (LMSYS / FastChat): 8 conversational categories (Writing, Roleplay, Extraction, Reasoning, Math, Coding, STEM, Humanities).
 2. **MMLU** (Hendrycks et al.): 4 super-domains (STEM, Humanities, Social Sciences, Applied / Professional Knowledge).
 
 ### Key High-Level Findings:
-- **Quality Retention**: Under the **Balanced Strategy**, UltraChat retained **101.19% of GPT-4's frontier quality score** across all 64 benchmark questions.
-- **Economic Efficiency**: UltraChat achieved a **45.55% reduction in operational inference cost** relative to a static GPT-4 deployment (lowering projected cost per 1,000 queries from **$30.00** down to **$16.34**).
+- **Quality Retention**: Under the **Balanced Strategy**, Orchestrix retained **101.19% of GPT-4's frontier quality score** across all 64 benchmark questions.
+- **Economic Efficiency**: Orchestrix achieved a **45.55% reduction in operational inference cost** relative to a static GPT-4 deployment (lowering projected cost per 1,000 queries from **$30.00** down to **$16.34**).
 - **Domain-Specialized Routing**: The router dispatched high-complexity tasks (Math, Coding, College STEM, Formal Law) primarily to **Tier 3 Frontier Models** (`gpt_4`, `llama_2_70b`), while seamlessly routing conversational and lower-risk prompts (Writing, Roleplay, General Humanities) to **Tier 1 Lightweight Models** (`gpt_3.5_turbo`, `llama_2_7b`), perfectly resolving the LLM Trilemma.
-- **Semantic Cache Acceleration**: Cold query routing took ~650 ms, while repeated / warm queries triggered sub-10 ms cache hits (**2.53 ms**, a **257.4x latency speedup**).
+- **Semantic Cache Acceleration**: The assumed cold baseline is 650 ms, while repeated / warm queries triggered sub-10 ms cache hits (**2.53 ms**, a **257.4x latency speedup**).
 
 ---
 
 ## 1. Executive Summary & Core Results
 
-This empirical report evaluates the performance of the **UltraChat Dual-Agent LLM Routing System** against standardized prompts from two premier LLM benchmarks:
+This empirical report evaluates the performance of the **Orchestrix Dual-Agent LLM Routing System** against standardized prompts from two premier LLM benchmarks:
 1. **MT-Bench** (LMSYS / FastChat): 8 conversational categories (Writing, Roleplay, Extraction, Reasoning, Math, Coding, STEM, Humanities).
 2. **MMLU** (Hendrycks et al.): 4 super-domains (STEM, Humanities, Social Sciences, Applied / Professional Knowledge).
 
@@ -37,10 +38,10 @@ This empirical report evaluates the performance of the **UltraChat Dual-Agent LL
 - **Note on Live API Invocations**: These scores reflect **neural evaluator predictive quality** from our trained models rather than live third-party API token generation (which would require external cloud API credits across 960 calls). This directly benchmarks the router's decision-making intelligence and Pareto optimization.
 
 ### Key High-Level Findings:
-- **Quality Retention**: Under the **Balanced Strategy**, UltraChat retained **101.19% of GPT-4's frontier quality score** across all 64 benchmark questions.
-- **Economic Efficiency**: UltraChat achieved a **45.55% reduction in operational inference cost** relative to a static GPT-4 deployment (lowering projected cost per 1,000 queries from **$30.00** down to **$16.34**).
+- **Quality Retention**: Under the **Balanced Strategy**, Orchestrix retained **101.19% of GPT-4's frontier quality score** across all 64 benchmark questions.
+- **Economic Efficiency**: Orchestrix achieved a **45.55% reduction in operational inference cost** relative to a static GPT-4 deployment (lowering projected cost per 1,000 queries from **$30.00** down to **$16.34**).
 - **Pareto Routing Dynamics**: In tasks where lightweight models provide near-identical capability, the router dispatches to Tier 1 (`gpt_3.5_turbo`) to maximize cost savings. When strict quality maximization is enabled (`best_quality`), the router routes 100% of advanced Math and STEM problems to Tier 3 (`gpt_4`).
-- **Semantic Cache Acceleration**: Cold query routing took ~650 ms, while repeated / warm queries triggered sub-10 ms cache hits (**2.53 ms**, a **257.4x latency speedup**).
+- **Semantic Cache Acceleration**: The assumed cold baseline is 650 ms, while repeated / warm queries triggered sub-10 ms cache hits (**2.53 ms**, a **257.4x latency speedup**).
 
 ---
 
@@ -49,9 +50,9 @@ This empirical report evaluates the performance of the **UltraChat Dual-Agent LL
 | Routing Strategy / Baseline | Quality Score (0–10 Scale) | Retention vs. GPT-4 | Cost Factor (0–1) | Cost Savings vs. GPT-4 | Projected Cost / 1k Queries | Primary Dispatch Tier |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Static GPT-4 (Ceiling Baseline)** | 7.86 | 100.0% | 1.00 | 0.0% (Reference) | $30.00 | Tier 3 (Frontier) |
-| **UltraChat (Best Quality Strategy)** | 7.96 | 101.3% | 0.63 | 36.8% | $18.96 | Tier 3 Dominant |
-| **UltraChat (Balanced Strategy - Default)** | **7.96** | **101.2%** | **0.55** | **45.5%** | **$16.34** | **Pareto Optimal (Tier 1 + 3)** |
-| **UltraChat (Cost-Optimized Strategy)** | 7.85 | 99.8% | 0.23 | 77.0% | $6.91 | Tier 1 Dominant |
+| **Orchestrix (Best Quality Strategy)** | 7.96 | 101.3% | 0.63 | 36.8% | $18.96 | Tier 3 Dominant |
+| **Orchestrix (Balanced Strategy - Default)** | **7.96** | **101.2%** | **0.55** | **45.5%** | **$16.34** | **Pareto Optimal (Tier 1 + 3)** |
+| **Orchestrix (Cost-Optimized Strategy)** | 7.85 | 99.8% | 0.23 | 77.0% | $6.91 | Tier 1 Dominant |
 | **Static GPT-3.5-Turbo Baseline** | 7.82 | 99.4% | 0.20 | 80.0% | $6.00 | Tier 1 (Lightweight) |
 | **Random Dispatch Router Baseline** | 6.58 | 83.7% | 0.49 | 51.0% | $14.70 | Uncontrolled |
 | **Static Llama-2-7B Baseline** | 6.04 | 76.8% | 0.12 | 88.0% | $3.60 | Tier 1 (Lightweight) |
@@ -139,7 +140,7 @@ Model Tier Dispatch Distribution (Balanced Strategy):
 
 ## 6. Strategy Sensitivity Analysis
 
-UltraChat allows organizations to tune routing behavior by selecting between four Pareto strategies:
+Orchestrix allows organizations to tune routing behavior by selecting between four Pareto strategies:
 
 | Strategy | Focus | Avg Quality | Cost Reduction vs. GPT-4 | Cost / 1k Queries | Primary Model Picked |
 | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -165,5 +166,5 @@ When benchmark queries are evaluated through the local embedded Qdrant semantic 
 ## 8. Viva & Supervisor Presentation Key Takeaways
 
 1. **Empirical Rigor**: Evaluated on 64 representative questions from standard MT-Bench and MMLU benchmarks using real multi-task neural network checkpoints trained on 64k UltraFeedback instructions.
-2. **Pareto Trade-Off Dynamics**: Demonstrates that the `balanced` strategy achieves **101.2% quality retention** relative to GPT-4 by selectively routing hard problems to Tier 3 while diverting routine queries to Tier 1, delivering a **45.5% monetary saving**.
+2. **Pareto Trade-Off Dynamics**: Demonstrates that the `balanced` strategy achieves **101.2% quality retention** relative to GPT-4 by selectively routing hard problems to Tier 3 while diverting routine queries to Tier 1, delivering a **45.5% estimated cost reduction**.
 3. **Zero-Waste Redundancy**: Embedding caching via Qdrant prevents re-computation of repeated inquiries, ensuring instantaneous sub-10 ms responses.

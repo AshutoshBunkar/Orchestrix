@@ -17,14 +17,14 @@ class EvaluationStatus(str, Enum):
 
 
 class PromptRequest(BaseModel):
-    prompt: str = Field(..., description="User prompt or instruction for LLM routing and generation.")
+    prompt: str = Field(..., pattern=r"\S", description="User prompt or instruction for LLM routing and generation.")
     strategy: RoutingStrategy = Field(
         default=RoutingStrategy.BALANCED,
         description="Routing strategy: 'balanced', 'best_quality', 'cost_optimized', or 'instruction_focused'"
     )
     force_model: Optional[str] = Field(
         default=None,
-        description="Optional model override to bypass routing (e.g. 'gpt_4', 'llama_2_70b_chat')"
+        description="Optional model override to bypass routing (see generation_targets in /health)"
     )
     use_cache: bool = Field(
         default=True,
@@ -35,10 +35,10 @@ class PromptRequest(BaseModel):
 
 
 class AskRequest(BaseModel):
-    prompt: str = Field(..., description="User question or query.")
+    prompt: str = Field(..., pattern=r"\S", description="User question or query.")
     candidate_models: Optional[List[str]] = Field(
-        default=None,
-        description="Optional subset of candidate models to evaluate. Defaults to all 15 models."
+        default=None, min_length=1,
+        description="Optional subset of candidate models to evaluate. Defaults to all configured generation targets."
     )
     use_cache: bool = Field(default=True, description="Check and update semantic cache.")
     max_retries: int = Field(default=3, ge=1, le=5, description="Max self-correction retry attempts.")
@@ -51,6 +51,8 @@ class AskResponse(BaseModel):
     cached: bool
     retries: int
     eliminated_models: List[str] = []
+    metadata: Dict
+    evaluation: "EvaluationResult"
     similarity_score: Optional[float] = None
 
 
@@ -99,4 +101,5 @@ class HealthStatusResponse(BaseModel):
     evaluator_models_loaded: int
     loaded_models: List[str]
     vector_cache_active: bool
+    generation_targets: Dict[str, str]
     available_api_keys: List[str]

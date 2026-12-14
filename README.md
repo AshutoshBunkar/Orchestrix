@@ -208,12 +208,10 @@ The smoke test mocks generation. On Render, check the dashboard, /api/v1/health,
 - The in-memory cache holds at most 256 entries, isolated by browser session. The public service disables cache reset and hides API key names. Usage totals are shared.
 - Cache entries, metrics and limits reset when the process restarts or sleeps. IP limits are best effort behind proxies. Use provider-side quotas and unbilled accounts to bound spending. The application limits alone cannot guarantee zero charges.
 
-## Branches and project history
+## Branches
 
 | Branch | Purpose |
 | --- | --- |
 | `main` | Start here for the current code, documentation and new work. |
 | `deploy/render` | Render deploys from this branch. Merge tested changes from `main` here when ready to release. |
 | `From-Ashutosh` | Earlier development snapshot retained for reference. |
-
-Orchestrix grew out of the [team’s BTP project](https://github.com/Pranav-789/BTP_PROJECT_5th_semester), originally called UltraChat.

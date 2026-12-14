@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from api import routes
 from core.config import settings
 from services.semantic_cache import SemanticCacheService
-from services.llm_executor import ProviderFailure, _answer_text
+from services.llm_executor import ProviderFailure, _answer_text, _invoke, Target
 from models.schemas import ModelScore
 
 
@@ -117,6 +117,153 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual([a["target"] for a in d["metadata"]["attempts"]], ["groq", "gemini"])
         self.assertTrue(d["metadata"]["fallback_used"])
         self.assertEqual(d["evaluation"]["retry_count"], 1)
+
+    def test_nested_google_error(self):
+        inner = RuntimeError("API_KEY_INVALID private-secret")
+        inner.code = 400
+        outer = RuntimeError("private-secret")
+        outer.__cause__ = inner
+        self.invoke.side_effect = outer
+        response = self.post(force_model="groq")
+        self.assertEqual(response.status_code, 502)
+        self.assertIn("invalid_api_key_http_400", response.text)
+        self.assertNotIn("private-secret", response.text)
+
+    def test_fixed_sampling_for_generation_and_judge(self):
+        from services.agent_2_evaluator import Agent2Evaluator
+        model = "gemini-3.5-flash-lite"
+        settings.GEMINI_API_KEY = "fake"
+        factory = self.mock("langchain_google_genai.ChatGoogleGenerativeAI")
+        with patch.object(settings, "VALIDATOR_MODEL", model):
+            Agent2Evaluator()
+        _invoke(Target("Gemini", model), "hello", 0.7, 512)
+        self.assertEqual(factory.call_count, 2)
+        for call in factory.call_args_list:
+            self.assertNotIn("temperature", call.kwargs)
+        _invoke(Target("Gemini", "custom-model"), "hello", 0.2, 512)
+        self.assertEqual(factory.call_args.kwargs["temperature"], 0.2)
+
+    def test_prices_retries_judge_and_cache(self):
+        from services import metrics
+        with metrics.lock:
+            metrics.history.clear()
+        settings.OPENAI_API_KEY = None
+        settings.GEMINI_API_KEY = "fake"
+        settings.GROQ_MODEL = "openai/gpt-oss-20b"
+        settings.FALLBACK_MODEL = settings.VALIDATOR_MODEL = "gemini-3.5-flash-lite"
+        def reply(content):
+            return SimpleNamespace(content=content, usage_metadata={"input_tokens": 100, "output_tokens": 10})
+        judge = self.mock("langchain_google_genai.ChatGoogleGenerativeAI")
+        judge.return_value.invoke.side_effect = [reply('{"valid":false}'), reply('{"valid":true}')]
+        self.invoke.side_effect = [(reply("First answer"), settings.FALLBACK_MODEL),
+                                   (reply("Second answer"), settings.GROQ_MODEL)]
+        fresh = self.post().json()["metadata"]["usage"]
+        self.assertEqual(fresh["input_tokens"], 400)
+        self.assertEqual(fresh["output_tokens"], 40)
+        self.assertEqual(fresh["estimated_usd"], 0.0001755)
+        hit = self.post().json()["metadata"]["usage"]
+        self.assertEqual(hit["calls"], [])
+        self.assertEqual(hit["estimated_usd"], 0)
+        self.assertEqual(hit["avoided_usd"], fresh["estimated_usd"])
+        summary = self.client.get("/api/v1/metrics").json()
+        self.assertEqual(summary["hit_rate"], 0.5)
+        self.assertEqual(summary["judge_calls"], 2)
+        self.assertEqual(summary["estimated_usd"], fresh["estimated_usd"])
+        self.assertNotIn("Second answer", str(summary))
+
+    def test_unknown_cost_and_percentiles(self):
+        from services import metrics
+        self.invoke.side_effect = [TimeoutError(), self.answer]
+        usage = self.post().json()["metadata"]["usage"]
+        self.assertEqual(len(usage["calls"]), 2)
+        self.assertIsNone(usage["estimated_usd"])
+        self.assertIsNone(usage["input_tokens"])
+        self.assertEqual(metrics.latency([{"latency_ms": n} for n in range(1,101)]),
+                         {"p50_ms":50, "p95_ms":95, "p99_ms":99})
+        self.assertIsNone(metrics.latency([])["p95_ms"])
+
+    def test_live_runner(self):
+        from benchmark_live import run_cases, report, CASES
+        self.invoke.return_value = ("703", "test-groq")
+        rows = run_cases(self.client, [("groq", {"force_model": "groq"})], CASES[:1], 1)
+        data, md = report(rows, {"utc": "test"})
+        self.assertEqual(data["summary"]["groq"]["correct"], 1)
+        self.assertEqual(data["summary"]["groq"]["cache_hits"], 1)
+        self.assertEqual(self.invoke.call_count, 1)
+        self.assertIn("n/a", md)
+
+    def test_adaptive_validator(self):
+        from services.agent_2_evaluator import Agent2Evaluator
+        from services.local_checks import solve
+        from benchmark_live import CASES, matches
+        judge = Agent2Evaluator(use_judge=False)
+        judge._validator_client = self.mock("langchain_google_genai.ChatGoogleGenerativeAI")
+        for category, prompt, expected in CASES:
+            if category in ("arithmetic", "code", "graphs", "sorting"):
+                self.assertEqual(solve(prompt), expected)
+                self.assertTrue(judge.validate_response(expected, prompt)[0])
+                self.assertFalse(judge.validate_response("incorrect", prompt)[0])
+            else:
+                self.assertIsNone(solve(prompt))
+        self.assertIsNone(solve("Calculate 2 + 3 and explain Python."))
+        judge._validator_client.invoke.assert_not_called()
+        self.assertTrue(matches("logic", "No.", "no"))
+        self.assertFalse(matches("logic", "No. Yes.", "no"))
+        self.assertFalse(matches("science", "k", "K"))
+        self.assertFalse(matches("arithmetic", "3.1", "3"))
+
+    def test_cooldown_shared_by_judge_and_generation(self):
+        from services.cooldown import gate
+        self.addCleanup(gate.state.clear)
+        settings.GEMINI_API_KEY = "fake"
+        settings.OPENAI_API_KEY = None
+        judge = self.mock("langchain_google_genai.ChatGoogleGenerativeAI")
+        limited = RuntimeError("quota")
+        limited.status_code = 429
+        self.invoke.side_effect = [limited, self.answer]
+        d = self.post().json()
+        self.assertEqual(d["metadata"]["validation"], "judge_cooldown")
+        self.assertFalse(d["metadata"]["cache_stored"])
+        judge.return_value.invoke.assert_not_called()
+        blocked = self.post(force_model="gemini")
+        self.assertIn("provider_cooldown", blocked.text)
+        self.assertEqual(self.invoke.call_count, 2)
+
+    def test_resume_skips_completed_requests(self):
+        from benchmark_live import run_cases, CASES
+        self.invoke.return_value = ("703", "test-groq")
+        plans = [("groq", {"force_model": "groq"})]
+        saved = []
+        def stop(rows):
+            saved.extend(rows)
+            raise KeyboardInterrupt
+        with self.assertRaises(KeyboardInterrupt):
+            run_cases(self.client, plans, CASES[:1], 1, checkpoint=stop)
+        rows = run_cases(self.client, plans, CASES[:1], 1, prior=saved)
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(rows[-1]["cached"])
+        self.assertEqual(self.invoke.call_count, 1)
+
+    def test_backoff_and_probe(self):
+        from services.cooldown import ProviderGate, CoolingDown
+        from services.llm_executor import _failure_reason
+        gate = ProviderGate()
+        limited = RuntimeError()
+        limited.status_code = 429
+        limited.response = SimpleNamespace(headers={"Retry-After": "8"})
+        with patch("services.cooldown.time.monotonic", return_value=100) as clock:
+            for start, delay in [(100, 8), (108, 10)]:
+                clock.return_value = start
+                with self.assertRaises(RuntimeError), gate.permit("test", _failure_reason):
+                    raise limited
+                self.assertEqual(gate.state["test"][1], start + delay)
+                with self.assertRaises(CoolingDown), gate.permit("test", _failure_reason):
+                    self.fail()
+            clock.return_value = 118
+            with gate.permit("test", _failure_reason):
+                with self.assertRaises(CoolingDown), gate.permit("test", _failure_reason):
+                    self.fail()
+            self.assertFalse(gate.state)
 
     def test_text_blocks(self):
         blocks = [{"type": "reasoning", "text": "private"}, {"type": "text", "text": "answer"}]

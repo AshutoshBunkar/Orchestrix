@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-23T15:32:54Z",
+  "timestamp": "2026-12-13T19:22:40Z",
   "total_queries": 64,
   "mt_bench_queries": 32,
   "mmlu_queries": 32,
@@ -17,13 +17,12 @@
         "Tier 3 (Frontier)": 26
       },
       "model_counts": {
+        "wizardlm_70b": 1,
         "vicuna_33b": 3,
         "gpt_3.5_turbo": 33,
-        "gpt_4": 25,
-        "wizardlm_70b": 1,
-        "wizardlm_13b": 2
-      },
-      "projected_cost_per_1k": 16.34
+        "wizardlm_13b": 2,
+        "gpt_4": 25
+      }
     },
     "best_quality": {
       "avg_quality": 7.965,
@@ -38,13 +37,12 @@
         "Tier 3 (Frontier)": 33
       },
       "model_counts": {
+        "wizardlm_70b": 1,
         "vicuna_33b": 3,
         "gpt_3.5_turbo": 26,
-        "gpt_4": 32,
-        "wizardlm_70b": 1,
-        "wizardlm_13b": 2
-      },
-      "projected_cost_per_1k": 18.96
+        "wizardlm_13b": 2,
+        "gpt_4": 32
+      }
     },
     "cost_optimized": {
       "avg_quality": 7.85,
@@ -59,11 +57,10 @@
         "Tier 3 (Frontier)": 2
       },
       "model_counts": {
+        "gpt_3.5_turbo": 61,
         "vicuna_33b": 1,
-        "gpt_4": 2,
-        "gpt_3.5_turbo": 61
-      },
-      "projected_cost_per_1k": 6.91
+        "gpt_4": 2
+      }
     },
     "instruction_focused": {
       "avg_quality": 7.962,
@@ -78,34 +75,29 @@
         "Tier 3 (Frontier)": 32
       },
       "model_counts": {
+        "wizardlm_70b": 1,
         "vicuna_33b": 3,
         "gpt_3.5_turbo": 27,
-        "gpt_4": 31,
-        "wizardlm_70b": 1,
-        "wizardlm_13b": 2
-      },
-      "projected_cost_per_1k": 18.59
+        "wizardlm_13b": 2,
+        "gpt_4": 31
+      }
     },
     "baselines_summary": {
       "gpt_4": {
         "avg_quality": 7.864,
-        "cost_factor": 1.0,
-        "cost_per_1k": 30.0
+        "cost_factor": 1.0
       },
       "gpt_3.5_turbo": {
         "avg_quality": 7.819,
-        "cost_factor": 0.2,
-        "cost_per_1k": 6.0
+        "cost_factor": 0.2
       },
       "llama_2_7b_chat": {
         "avg_quality": 6.038,
-        "cost_factor": 0.12,
-        "cost_per_1k": 3.6
+        "cost_factor": 0.12
       },
       "random_router": {
         "avg_quality": 6.583,
-        "cost_factor": 0.49,
-        "cost_per_1k": 14.7
+        "cost_factor": 0.476
       }
     }
   },
@@ -124,10 +116,9 @@
       },
       "model_counts": {
         "wizardlm_13b": 1,
-        "gpt_4": 14,
-        "gpt_3.5_turbo": 17
-      },
-      "projected_cost_per_1k": 16.64
+        "gpt_3.5_turbo": 17,
+        "gpt_4": 14
+      }
     },
     "best_quality": {
       "avg_quality": 7.878,
@@ -143,10 +134,9 @@
       },
       "model_counts": {
         "wizardlm_13b": 1,
-        "gpt_4": 18,
-        "gpt_3.5_turbo": 13
-      },
-      "projected_cost_per_1k": 19.64
+        "gpt_3.5_turbo": 13,
+        "gpt_4": 18
+      }
     },
     "cost_optimized": {
       "avg_quality": 7.764,
@@ -161,10 +151,9 @@
         "Tier 3 (Frontier)": 1
       },
       "model_counts": {
-        "gpt_4": 1,
-        "gpt_3.5_turbo": 31
-      },
-      "projected_cost_per_1k": 6.75
+        "gpt_3.5_turbo": 31,
+        "gpt_4": 1
+      }
     },
     "instruction_focused": {
       "avg_quality": 7.875,
@@ -180,31 +169,26 @@
       },
       "model_counts": {
         "wizardlm_13b": 1,
-        "gpt_4": 18,
-        "gpt_3.5_turbo": 13
-      },
-      "projected_cost_per_1k": 19.64
+        "gpt_3.5_turbo": 13,
+        "gpt_4": 18
+      }
     },
     "baselines_summary": {
       "gpt_4": {
         "avg_quality": 7.797,
-        "cost_factor": 1.0,
-        "cost_per_1k": 30.0
+        "cost_factor": 1.0
       },
       "gpt_3.5_turbo": {
         "avg_quality": 7.737,
-        "cost_factor": 0.2,
-        "cost_per_1k": 6.0
+        "cost_factor": 0.2
       },
       "llama_2_7b_chat": {
         "avg_quality": 5.779,
-        "cost_factor": 0.12,
-        "cost_per_1k": 3.6
+        "cost_factor": 0.12
       },
       "random_router": {
         "avg_quality": 6.349,
-        "cost_factor": 0.49,
-        "cost_per_1k": 14.7
+        "cost_factor": 0.476
       }
     }
   },
@@ -224,8 +208,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 4
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "best_quality": {
         "avg_quality": 7.826,
@@ -240,10 +223,9 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 3
-        },
-        "projected_cost_per_1k": 12.0
+          "gpt_3.5_turbo": 3,
+          "gpt_4": 1
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.826,
@@ -259,8 +241,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 4
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.826,
@@ -275,31 +256,26 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 3
-        },
-        "projected_cost_per_1k": 12.0
+          "gpt_3.5_turbo": 3,
+          "gpt_4": 1
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.633,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.826,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 5.102,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 5.981,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -318,10 +294,9 @@
         },
         "model_counts": {
           "wizardlm_13b": 1,
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 13.12
+          "gpt_3.5_turbo": 2,
+          "gpt_4": 1
+        }
       },
       "best_quality": {
         "avg_quality": 7.721,
@@ -337,10 +312,9 @@
         },
         "model_counts": {
           "wizardlm_13b": 1,
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 13.12
+          "gpt_3.5_turbo": 2,
+          "gpt_4": 1
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.548,
@@ -356,8 +330,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 4
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.721,
@@ -373,31 +346,26 @@
         },
         "model_counts": {
           "wizardlm_13b": 1,
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 13.12
+          "gpt_3.5_turbo": 2,
+          "gpt_4": 1
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.675,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.548,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 5.248,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.222,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -415,10 +383,9 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 3
-        },
-        "projected_cost_per_1k": 12.0
+          "gpt_3.5_turbo": 3,
+          "gpt_4": 1
+        }
       },
       "best_quality": {
         "avg_quality": 7.945,
@@ -433,10 +400,9 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 3
-        },
-        "projected_cost_per_1k": 12.0
+          "gpt_3.5_turbo": 3,
+          "gpt_4": 1
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.918,
@@ -452,8 +418,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 4
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.945,
@@ -468,31 +433,26 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 3
-        },
-        "projected_cost_per_1k": 12.0
+          "gpt_3.5_turbo": 3,
+          "gpt_4": 1
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.737,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.918,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.287,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.702,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -510,10 +470,9 @@
           "Tier 3 (Frontier)": 2
         },
         "model_counts": {
-          "gpt_4": 2,
-          "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 2,
+          "gpt_4": 2
+        }
       },
       "best_quality": {
         "avg_quality": 8.115,
@@ -529,8 +488,7 @@
         },
         "model_counts": {
           "gpt_4": 4
-        },
-        "projected_cost_per_1k": 30.0
+        }
       },
       "cost_optimized": {
         "avg_quality": 8.008,
@@ -545,10 +503,9 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 3
-        },
-        "projected_cost_per_1k": 12.0
+          "gpt_3.5_turbo": 3,
+          "gpt_4": 1
+        }
       },
       "instruction_focused": {
         "avg_quality": 8.104,
@@ -563,31 +520,26 @@
           "Tier 3 (Frontier)": 3
         },
         "model_counts": {
-          "gpt_4": 3,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 24.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 3
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 8.115,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.789,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 5.325,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.131,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -605,10 +557,9 @@
           "Tier 3 (Frontier)": 2
         },
         "model_counts": {
-          "gpt_4": 2,
-          "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 2,
+          "gpt_4": 2
+        }
       },
       "best_quality": {
         "avg_quality": 7.814,
@@ -623,10 +574,9 @@
           "Tier 3 (Frontier)": 2
         },
         "model_counts": {
-          "gpt_4": 2,
-          "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 2,
+          "gpt_4": 2
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.708,
@@ -642,8 +592,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 4
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.806,
@@ -658,31 +607,26 @@
           "Tier 3 (Frontier)": 3
         },
         "model_counts": {
-          "gpt_4": 3,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 24.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 3
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.719,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.708,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 5.387,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.139,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -700,10 +644,9 @@
           "Tier 3 (Frontier)": 2
         },
         "model_counts": {
-          "gpt_4": 2,
-          "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 2,
+          "gpt_4": 2
+        }
       },
       "best_quality": {
         "avg_quality": 7.79,
@@ -718,10 +661,9 @@
           "Tier 3 (Frontier)": 3
         },
         "model_counts": {
-          "gpt_4": 3,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 24.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 3
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.585,
@@ -737,8 +679,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 4
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.79,
@@ -753,31 +694,26 @@
           "Tier 3 (Frontier)": 3
         },
         "model_counts": {
-          "gpt_4": 3,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 24.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 3
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.753,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.585,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.045,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.279,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -795,10 +731,9 @@
           "Tier 3 (Frontier)": 3
         },
         "model_counts": {
-          "gpt_4": 3,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 24.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 3
+        }
       },
       "best_quality": {
         "avg_quality": 7.848,
@@ -813,10 +748,9 @@
           "Tier 3 (Frontier)": 3
         },
         "model_counts": {
-          "gpt_4": 3,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 24.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 3
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.702,
@@ -832,8 +766,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 4
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.848,
@@ -848,31 +781,26 @@
           "Tier 3 (Frontier)": 3
         },
         "model_counts": {
-          "gpt_4": 3,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 24.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 3
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.782,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.702,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 5.932,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.354,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -890,10 +818,9 @@
           "Tier 3 (Frontier)": 3
         },
         "model_counts": {
-          "gpt_4": 3,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 24.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 3
+        }
       },
       "best_quality": {
         "avg_quality": 7.963,
@@ -908,10 +835,9 @@
           "Tier 3 (Frontier)": 3
         },
         "model_counts": {
-          "gpt_4": 3,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 24.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 3
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.821,
@@ -927,8 +853,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 4
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.963,
@@ -943,31 +868,26 @@
           "Tier 3 (Frontier)": 3
         },
         "model_counts": {
-          "gpt_4": 3,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 24.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 3
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.961,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.821,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.911,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.987,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     }
@@ -986,13 +906,12 @@
         "Tier 3 (Frontier)": 12
       },
       "model_counts": {
+        "wizardlm_70b": 1,
         "vicuna_33b": 3,
         "gpt_3.5_turbo": 16,
-        "gpt_4": 11,
-        "wizardlm_70b": 1,
-        "wizardlm_13b": 1
-      },
-      "projected_cost_per_1k": 16.03
+        "wizardlm_13b": 1,
+        "gpt_4": 11
+      }
     },
     "best_quality": {
       "avg_quality": 8.053,
@@ -1007,13 +926,12 @@
         "Tier 3 (Frontier)": 15
       },
       "model_counts": {
+        "wizardlm_70b": 1,
         "vicuna_33b": 3,
         "gpt_3.5_turbo": 13,
-        "gpt_4": 14,
-        "wizardlm_70b": 1,
-        "wizardlm_13b": 1
-      },
-      "projected_cost_per_1k": 18.28
+        "wizardlm_13b": 1,
+        "gpt_4": 14
+      }
     },
     "cost_optimized": {
       "avg_quality": 7.936,
@@ -1028,11 +946,10 @@
         "Tier 3 (Frontier)": 1
       },
       "model_counts": {
+        "gpt_3.5_turbo": 30,
         "vicuna_33b": 1,
-        "gpt_4": 1,
-        "gpt_3.5_turbo": 30
-      },
-      "projected_cost_per_1k": 7.08
+        "gpt_4": 1
+      }
     },
     "instruction_focused": {
       "avg_quality": 8.049,
@@ -1047,34 +964,29 @@
         "Tier 3 (Frontier)": 14
       },
       "model_counts": {
+        "wizardlm_70b": 1,
         "vicuna_33b": 3,
         "gpt_3.5_turbo": 14,
-        "gpt_4": 13,
-        "wizardlm_70b": 1,
-        "wizardlm_13b": 1
-      },
-      "projected_cost_per_1k": 17.53
+        "wizardlm_13b": 1,
+        "gpt_4": 13
+      }
     },
     "baselines_summary": {
       "gpt_4": {
         "avg_quality": 7.931,
-        "cost_factor": 1.0,
-        "cost_per_1k": 30.0
+        "cost_factor": 1.0
       },
       "gpt_3.5_turbo": {
         "avg_quality": 7.901,
-        "cost_factor": 0.2,
-        "cost_per_1k": 6.0
+        "cost_factor": 0.2
       },
       "llama_2_7b_chat": {
         "avg_quality": 6.297,
-        "cost_factor": 0.12,
-        "cost_per_1k": 3.6
+        "cost_factor": 0.12
       },
       "random_router": {
         "avg_quality": 6.817,
-        "cost_factor": 0.49,
-        "cost_per_1k": 14.7
+        "cost_factor": 0.476
       }
     }
   },
@@ -1094,8 +1006,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "best_quality": {
         "avg_quality": 7.968,
@@ -1111,8 +1022,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.968,
@@ -1128,8 +1038,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.968,
@@ -1145,29 +1054,24 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.777,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.968,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.522,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.995,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -1186,8 +1090,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "best_quality": {
         "avg_quality": 8.329,
@@ -1203,8 +1106,7 @@
         },
         "model_counts": {
           "gpt_4": 1
-        },
-        "projected_cost_per_1k": 30.0
+        }
       },
       "cost_optimized": {
         "avg_quality": 8.265,
@@ -1220,8 +1122,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 8.265,
@@ -1237,29 +1138,24 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 8.329,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 8.265,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.424,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 7.133,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -1277,10 +1173,9 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 1
+        }
       },
       "best_quality": {
         "avg_quality": 8.16,
@@ -1295,10 +1190,9 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 1
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.878,
@@ -1314,8 +1208,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 8.16,
@@ -1330,31 +1223,26 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 1
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 8.114,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.878,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 5.994,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.513,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -1373,8 +1261,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "best_quality": {
         "avg_quality": 7.826,
@@ -1389,10 +1276,9 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 1
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.753,
@@ -1408,8 +1294,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.826,
@@ -1424,31 +1309,26 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 1
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.85,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.753,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.565,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.968,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -1466,10 +1346,9 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 1
+        }
       },
       "best_quality": {
         "avg_quality": 8.227,
@@ -1484,10 +1363,9 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 1
+        }
       },
       "cost_optimized": {
         "avg_quality": 8.096,
@@ -1503,8 +1381,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 8.227,
@@ -1519,31 +1396,26 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 1
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 8.062,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 8.096,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.598,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.91,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -1562,8 +1434,7 @@
         },
         "model_counts": {
           "gpt_4": 1
-        },
-        "projected_cost_per_1k": 30.0
+        }
       },
       "best_quality": {
         "avg_quality": 7.984,
@@ -1579,8 +1450,7 @@
         },
         "model_counts": {
           "gpt_4": 1
-        },
-        "projected_cost_per_1k": 30.0
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.852,
@@ -1596,8 +1466,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.984,
@@ -1613,29 +1482,24 @@
         },
         "model_counts": {
           "gpt_4": 1
-        },
-        "projected_cost_per_1k": 30.0
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.984,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.852,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.527,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.977,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -1654,8 +1518,7 @@
         },
         "model_counts": {
           "gpt_4": 1
-        },
-        "projected_cost_per_1k": 30.0
+        }
       },
       "best_quality": {
         "avg_quality": 8.09,
@@ -1671,8 +1534,7 @@
         },
         "model_counts": {
           "gpt_4": 1
-        },
-        "projected_cost_per_1k": 30.0
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.853,
@@ -1688,8 +1550,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 8.09,
@@ -1705,29 +1566,24 @@
         },
         "model_counts": {
           "gpt_4": 1
-        },
-        "projected_cost_per_1k": 30.0
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 8.09,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.853,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.905,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.999,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -1746,8 +1602,7 @@
         },
         "model_counts": {
           "gpt_4": 2
-        },
-        "projected_cost_per_1k": 30.0
+        }
       },
       "best_quality": {
         "avg_quality": 8.122,
@@ -1763,8 +1618,7 @@
         },
         "model_counts": {
           "gpt_4": 2
-        },
-        "projected_cost_per_1k": 30.0
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.7,
@@ -1780,8 +1634,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 8.122,
@@ -1797,29 +1650,24 @@
         },
         "model_counts": {
           "gpt_4": 2
-        },
-        "projected_cost_per_1k": 30.0
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 8.122,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.7,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 5.794,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.693,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -1838,8 +1686,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "best_quality": {
         "avg_quality": 7.862,
@@ -1855,8 +1702,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.862,
@@ -1872,8 +1718,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.861,
@@ -1888,31 +1733,26 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 1
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.781,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.862,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 5.859,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.493,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -1932,8 +1772,7 @@
         "model_counts": {
           "wizardlm_13b": 1,
           "gpt_4": 1
-        },
-        "projected_cost_per_1k": 20.25
+        }
       },
       "best_quality": {
         "avg_quality": 7.973,
@@ -1950,8 +1789,7 @@
         "model_counts": {
           "wizardlm_13b": 1,
           "gpt_4": 1
-        },
-        "projected_cost_per_1k": 20.25
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.872,
@@ -1967,8 +1805,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.973,
@@ -1985,29 +1822,24 @@
         "model_counts": {
           "wizardlm_13b": 1,
           "gpt_4": 1
-        },
-        "projected_cost_per_1k": 20.25
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.954,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.872,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.422,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 7.028,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -2026,8 +1858,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "best_quality": {
         "avg_quality": 8.241,
@@ -2043,8 +1874,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "cost_optimized": {
         "avg_quality": 8.241,
@@ -2060,8 +1890,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 8.241,
@@ -2077,29 +1906,24 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.618,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 8.241,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.114,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.803,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -2118,8 +1942,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "best_quality": {
         "avg_quality": 7.913,
@@ -2135,8 +1958,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.913,
@@ -2152,8 +1974,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.913,
@@ -2169,29 +1990,24 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.485,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.913,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 5.89,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.048,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -2209,10 +2025,9 @@
           "Tier 3 (Frontier)": 0
         },
         "model_counts": {
-          "vicuna_33b": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 11.25
+          "gpt_3.5_turbo": 1,
+          "vicuna_33b": 1
+        }
       },
       "best_quality": {
         "avg_quality": 7.829,
@@ -2229,8 +2044,7 @@
         "model_counts": {
           "vicuna_33b": 1,
           "gpt_4": 1
-        },
-        "projected_cost_per_1k": 23.25
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.732,
@@ -2246,8 +2060,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.79,
@@ -2262,31 +2075,26 @@
           "Tier 3 (Frontier)": 0
         },
         "model_counts": {
-          "vicuna_33b": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 11.25
+          "gpt_3.5_turbo": 1,
+          "vicuna_33b": 1
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.701,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.732,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.232,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.569,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -2304,10 +2112,9 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 1
+        }
       },
       "best_quality": {
         "avg_quality": 8.31,
@@ -2322,10 +2129,9 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 1
+        }
       },
       "cost_optimized": {
         "avg_quality": 8.198,
@@ -2341,8 +2147,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 8.31,
@@ -2357,31 +2162,26 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 1
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 8.245,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 8.198,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 5.636,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.609,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -2399,10 +2199,9 @@
           "Tier 3 (Frontier)": 0
         },
         "model_counts": {
-          "vicuna_33b": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 11.25
+          "gpt_3.5_turbo": 1,
+          "vicuna_33b": 1
+        }
       },
       "best_quality": {
         "avg_quality": 8.229,
@@ -2417,10 +2216,9 @@
           "Tier 3 (Frontier)": 0
         },
         "model_counts": {
-          "vicuna_33b": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 11.25
+          "gpt_3.5_turbo": 1,
+          "vicuna_33b": 1
+        }
       },
       "cost_optimized": {
         "avg_quality": 8.229,
@@ -2435,10 +2233,9 @@
           "Tier 3 (Frontier)": 0
         },
         "model_counts": {
-          "vicuna_33b": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 11.25
+          "gpt_3.5_turbo": 1,
+          "vicuna_33b": 1
+        }
       },
       "instruction_focused": {
         "avg_quality": 8.229,
@@ -2453,31 +2250,26 @@
           "Tier 3 (Frontier)": 0
         },
         "model_counts": {
-          "vicuna_33b": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 11.25
+          "gpt_3.5_turbo": 1,
+          "vicuna_33b": 1
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 8.025,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 8.011,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.077,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.821,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -2496,8 +2288,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "best_quality": {
         "avg_quality": 8.059,
@@ -2513,8 +2304,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "cost_optimized": {
         "avg_quality": 8.059,
@@ -2530,8 +2320,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 8.059,
@@ -2547,29 +2336,24 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.826,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 8.059,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 7.022,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 7.091,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -2587,10 +2371,9 @@
           "Tier 3 (Frontier)": 2
         },
         "model_counts": {
-          "gpt_4": 1,
-          "wizardlm_70b": 1
-        },
-        "projected_cost_per_1k": 28.5
+          "wizardlm_70b": 1,
+          "gpt_4": 1
+        }
       },
       "best_quality": {
         "avg_quality": 7.964,
@@ -2605,10 +2388,9 @@
           "Tier 3 (Frontier)": 2
         },
         "model_counts": {
-          "gpt_4": 1,
-          "wizardlm_70b": 1
-        },
-        "projected_cost_per_1k": 28.5
+          "wizardlm_70b": 1,
+          "gpt_4": 1
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.862,
@@ -2623,10 +2405,9 @@
           "Tier 3 (Frontier)": 1
         },
         "model_counts": {
-          "gpt_4": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 18.0
+          "gpt_3.5_turbo": 1,
+          "gpt_4": 1
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.964,
@@ -2641,31 +2422,26 @@
           "Tier 3 (Frontier)": 2
         },
         "model_counts": {
-          "gpt_4": 1,
-          "wizardlm_70b": 1
-        },
-        "projected_cost_per_1k": 28.5
+          "wizardlm_70b": 1,
+          "gpt_4": 1
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.806,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.511,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.092,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 6.682,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -2684,8 +2460,7 @@
         },
         "model_counts": {
           "gpt_4": 2
-        },
-        "projected_cost_per_1k": 30.0
+        }
       },
       "best_quality": {
         "avg_quality": 8.034,
@@ -2701,8 +2476,7 @@
         },
         "model_counts": {
           "gpt_4": 2
-        },
-        "projected_cost_per_1k": 30.0
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.777,
@@ -2718,8 +2492,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 8.034,
@@ -2735,29 +2508,24 @@
         },
         "model_counts": {
           "gpt_4": 2
-        },
-        "projected_cost_per_1k": 30.0
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 8.034,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.777,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.832,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 7.215,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     },
@@ -2775,10 +2543,9 @@
           "Tier 3 (Frontier)": 0
         },
         "model_counts": {
-          "vicuna_33b": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 11.25
+          "gpt_3.5_turbo": 1,
+          "vicuna_33b": 1
+        }
       },
       "best_quality": {
         "avg_quality": 7.994,
@@ -2793,10 +2560,9 @@
           "Tier 3 (Frontier)": 0
         },
         "model_counts": {
-          "vicuna_33b": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 11.25
+          "gpt_3.5_turbo": 1,
+          "vicuna_33b": 1
+        }
       },
       "cost_optimized": {
         "avg_quality": 7.915,
@@ -2812,8 +2578,7 @@
         },
         "model_counts": {
           "gpt_3.5_turbo": 2
-        },
-        "projected_cost_per_1k": 6.0
+        }
       },
       "instruction_focused": {
         "avg_quality": 7.994,
@@ -2828,31 +2593,26 @@
           "Tier 3 (Frontier)": 0
         },
         "model_counts": {
-          "vicuna_33b": 1,
-          "gpt_3.5_turbo": 1
-        },
-        "projected_cost_per_1k": 11.25
+          "gpt_3.5_turbo": 1,
+          "vicuna_33b": 1
+        }
       },
       "baselines_summary": {
         "gpt_4": {
           "avg_quality": 7.74,
-          "cost_factor": 1.0,
-          "cost_per_1k": 30.0
+          "cost_factor": 1.0
         },
         "gpt_3.5_turbo": {
           "avg_quality": 7.915,
-          "cost_factor": 0.2,
-          "cost_per_1k": 6.0
+          "cost_factor": 0.2
         },
         "llama_2_7b_chat": {
           "avg_quality": 6.44,
-          "cost_factor": 0.12,
-          "cost_per_1k": 3.6
+          "cost_factor": 0.12
         },
         "random_router": {
           "avg_quality": 7.008,
-          "cost_factor": 0.49,
-          "cost_per_1k": 14.7
+          "cost_factor": 0.476
         }
       }
     }
@@ -2863,21 +2623,14 @@
     "avg_gpt35_quality": 0.6131,
     "quality_retention_vs_gpt4_pct": 107.17,
     "model_selection_counts": {
-      "yi_34b": 5,
       "gpt_35_turbo": 2,
       "claude_v2": 9,
-      "claude_v1": 6,
       "claude_instant": 6,
-      "gpt_4": 31,
-      "mixtral_8x7b": 5
+      "mixtral_8x7b": 5,
+      "yi_34b": 5,
+      "claude_v1": 6,
+      "gpt_4": 31
     }
-  },
-  "semantic_cache_metrics": {
-    "cold_latency_ms": 650.0,
-    "warm_cache_latency_ms": 2.53,
-    "speedup": "257.4x",
-    "cache_similarity": 1.0,
-    "cache_status": "Operational (Sub-10ms match)"
   },
   "detailed_query_records": [
     {

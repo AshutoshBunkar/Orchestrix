@@ -2,7 +2,7 @@
 
 **Which language model should answer a prompt?** Orchestrix ranks 15 model candidates, routes a request to a provider, and checks the answer before returning it. The dashboard lets you inspect the ranking, compare strategies, and trace retries.
 
-[Quick start](#quick-start) Â· [Benchmark results](#benchmark-results) Â· [Technical guide](docs/TECHNICAL_DEEP_DIVE_GUIDE.md) Â· [API routes](app/api/routes.py)
+[Quick start](#quick-start) Â· [Benchmark results](#local-scoring-benchmark) Â· [Technical guide](docs/TECHNICAL_DEEP_DIVE_GUIDE.md) Â· [API routes](app/api/routes.py)
 
 ## Quick start
 
@@ -16,7 +16,7 @@ cd Orchestrix
 python app/dashboard.py
 ```
 
-Open [localhost on port 8510](http://127.0.0.1:8510). The dashboard and benchmark log use the [saved results](app/benchmark_results.json). Live comparisons and prompt execution need the API below.
+Open [localhost on port 8510](http://127.0.0.1:8510). The workspace opens on **Ask Orchestrix**. Use Ctrl+Enter or Cmd+Enter to submit a question. Expand **Model settings** for manual selection. The answer appears first, followed by expandable routing details and scores. For offline exploration, choose **Dashboard** in the sidebar. The dashboard and benchmark log use the [saved results](app/benchmark_results.json). Live comparisons and prompt execution need the API below.
 
 To share a standalone snapshot, run `python app/dashboard.py --export`. Open the generated `app/Orchestrix.html` in a browser. Live features still require a running API.
 
@@ -53,6 +53,8 @@ $result.predictions | Select-Object -First 3
 
 ## Live generation and retries
 
+Gemini generation and validation default to `gemini-3.5-flash-lite`. This model uses fixed sampling, so the temperature control has no effect on it.
+
 Check `generation_targets` in [health](http://127.0.0.1:8000/api/v1/health) before using an override. This lists configured IDs without testing credentials or provider availability.
 
 | Target ID | Required settings | Generation model |
@@ -84,10 +86,56 @@ Run the offline tests from `app/` with `python -m unittest discover -s tests -v`
 | `POST /route` | Generate an answer with routing and evaluation details |
 | `POST /ask` | Run the retry flow with optional candidate restrictions |
 | `GET /models` | Inspect the candidate list |
+| `GET /metrics` | Rolling usage, costs, failures, cache hits and latency by model |
 | `GET /health` | Check service readiness and provider configuration |
 | `POST /cache/clear` | Reset the shared semantic cache |
 
-## Benchmark results
+## Live benchmark
+
+Run these commands from the repository root with the virtual environment activated. The first command previews the test without making API calls. The second sends prompts to configured providers and can incur charges.
+
+```sh
+python app/benchmark_live.py
+python app/benchmark_live.py --live
+```
+
+The default pilot uses the configured Gemini and Groq targets, two fixed questions, and one replay of each successfully cached first request. Each generation can also invoke the Gemini judge, including Groq generations. A replay can miss the cache and generate another answer. The preview shows upper bounds for application attempts. The live process uses a dedicated on-disk cache under `app/runs/` and its own API instance, independent of the dashboard server.
+
+For a larger comparison, preview the following command, then append `--live` to run it.
+
+```sh
+python app/benchmark_live.py --targets gemini groq --strategies balanced cost_optimized --limit 8 --replays 1
+```
+
+Timestamped Markdown and JSON reports appear in `app/runs/` and stay out of Git. The JSON includes the fixed questions, expected and generated answers, model IDs, settings, rate snapshot and per-call measurements. Scoring trims whitespace. Only weekday and yes/no answers ignore case and one final period. Availability measures answered first requests, accuracy measures correct answers among those returned, and end-to-end success includes failures in its denominator. These eight small probes check specific answers and formatting. They cannot establish general model quality. Cache rates reflect deliberate repetitions. Small samples make tail percentiles unstable.
+
+### Validation and recovery
+
+The default `VALIDATION_MODE=adaptive` checks supported integer arithmetic, sorting, complete graph edge counts and distinct integer counts by direct calculation. An independently verified answer skips the Gemini judge. A mismatch fails validation. Unsupported prompts follow the existing checks. Use `--validation always` for a comparison with the previous judge policy on eligible responses.
+
+HTTP 429 and transient server errors pause a provider across both judge and generation calls in this process. The delay doubles from 5 seconds up to 120 seconds and respects longer Retry-After values. One recovery probe is allowed when the delay expires. Routing can try another eligible provider immediately. Forced generation stays restricted. If the optional judge is unavailable, the API labels the local check and skips caching. A cooldown does not guarantee quota recovery.
+
+The benchmark shuffles questions and interleaves plans within each question. Use the same `--seed 42` for comparable order and adjust `--pause 5` to space first requests in seconds. Each completed request writes an atomic checkpoint. Keep the adjacent cache directory when resuming. A request interrupted before checkpointing may run again. Completed failures remain recorded.
+
+```powershell
+# Preview recovery first. Append --live to continue the saved configuration.
+python app/benchmark_live.py --resume app/runs/RUN_ID.partial.json
+# Recalculate scores locally without changing the original files.
+python app/benchmark_live.py --rescore app/runs/RUN_ID.json
+```
+
+Replace RUN_ID with the timestamp printed by the runner. Partial cost reports split known generation and judge subtotals and count unpriced calls separately. Rescoring changes scoring only. It cannot measure the effect of new routing or validation policies.
+
+### Reading the live dashboard
+
+Open **Live API usage** on the dashboard and refresh after generating prompts. The API keeps the latest 1,000 generation requests per process in memory. Restarting clears these statistics. Prompt text and answers are excluded from the metrics history. Each successful response also includes `metadata.usage`.
+
+- **Latency** uses nearest-rank p50, p95 and p99 for successful fresh and cached requests separately. Timing includes embedding, routing, validation and storage, excluding server startup and HTTP transport.
+- **Usage** includes provider-reported input and output tokens for all generation attempts and optional judge calls. A local cache hit adds zero generation tokens. The hit rate uses successful cache-enabled requests as its denominator.
+- **Cost** uses standard text rates in [metrics.py](app/services/metrics.py) from [Google](https://ai.google.dev/gemini-api/docs/pricing) and [Groq](https://console.groq.com/docs/models). Prices apply to the reported model ID when available, otherwise the requested model. Unknown usage or rates yield a null total. The API exposes the known subtotal and unpriced call count separately.
+- **Avoided cost** uses the original request estimate on a cache hit. All dollar figures exclude credits, free tiers, provider-side discounts, hosting and embedding costs. Compare with your provider invoice before claiming monetary savings.
+
+## Local scoring benchmark
 
 The [saved run](docs/BENCHMARK_EVALUATION_RESULTS.md) covers 32 MT-Bench and 32 MMLU sample prompts. The quality column averages evaluator predictions. The cost factor uses fixed tier weights with a GPT-4 baseline of 1.0. Lower cost factors are preferable.
 
@@ -98,9 +146,9 @@ The [saved run](docs/BENCHMARK_EVALUATION_RESULTS.md) covers 32 MT-Bench and 32 
 | `balanced` | 7.958 | 0.545 |
 | `cost_optimized` | 7.850 | 0.230 |
 
-In this sample, switching from balanced to cost-optimized reduced the cost factor by 0.315 and the predicted quality score by 0.108. These estimates do not establish actual provider savings or answer accuracy. The benchmark assumes a 650 ms cold baseline and includes fallback cache timings.
+In this sample, switching from balanced to cost-optimized reduced the cost factor by 0.315 and the predicted quality score by 0.108. These estimates do not establish actual provider savings or answer accuracy.
 
-To rerun, stop the API so the benchmark can access local Qdrant. From `app/` in the activated environment, run `python benchmark_evaluator.py`. This overwrites the results JSON and Markdown report. Review generated commentary against the new data because some summaries are hardcoded.
+Run `python app/benchmark_evaluator.py` to refresh the local predictions and Markdown report. This requires the MiniLM encoder and all 15 checkpoints. The scoring run does not call generation providers or measure cache latency.
 
 ## Repository guide
 

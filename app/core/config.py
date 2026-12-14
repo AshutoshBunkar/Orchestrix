@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import field_validator
-from typing import Optional
+from typing import Optional, Literal
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -35,8 +35,9 @@ class Settings(BaseSettings):
 
     # Routing and Evaluator Policies
     DEFAULT_ROUTING_STRATEGY: str = "balanced"  # balanced, best_quality, cost_optimized, instruction_focused
-    FALLBACK_MODEL: str = "gemini-2.5-flash"
-    VALIDATOR_MODEL: str = "gemini-2.5-flash"
+    FALLBACK_MODEL: str = "gemini-3.5-flash-lite"
+    VALIDATION_MODE: Literal["adaptive", "always"] = "adaptive"
+    VALIDATOR_MODEL: str = "gemini-3.5-flash-lite"
     GROQ_MODEL: str = "openai/gpt-oss-20b"
     HF_MODEL: str = ""
     PROVIDER_TIMEOUT_SECONDS: float = 20.0

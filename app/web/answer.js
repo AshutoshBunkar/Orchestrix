@@ -1,9 +1,9 @@
 // Model text is untrusted. Escape literals and emit only known formatting tags.
 function formula(source){
- const symbols={times:'Ã—',cdot:'Â·',div:'Ã·',pm:'Â±',le:'â‰¤',leq:'â‰¤',ge:'â‰¥',geq:'â‰¥',neq:'â‰ ',approx:'â‰ˆ',infty:'âˆž',to:'â†’',rightarrow:'â†’',Rightarrow:'â‡’',sum:'âˆ‘',pi:'Ï€',theta:'Î¸',Theta:'Î˜',Omega:'Î©',alpha:'Î±',beta:'Î²',Delta:'Î”',lambda:'Î»',sigma:'Ïƒ',mu:'Î¼',in:'âˆˆ',log:'log',ln:'ln',sin:'sin',cos:'cos'}
+ const symbols={times:'×',cdot:'·',div:'÷',pm:'±',le:'≤',leq:'≤',ge:'≥',geq:'≥',neq:'≠',approx:'≈',infty:'∞',to:'→',rightarrow:'→',Rightarrow:'⇒',sum:'∑',pi:'π',theta:'θ',Theta:'Θ',Omega:'Ω',alpha:'α',beta:'β',Delta:'Δ',lambda:'λ',sigma:'σ',mu:'μ',in:'∈',log:'log',ln:'ln',sin:'sin',cos:'cos'}
  return esc(source).replace(/\\(?:left|right)\b/g,'').replace(/\\[a-zA-Z]+/g,m=>symbols[m.slice(1)]||m)
   .replace(/\\(?:text|mathrm|mathbf|mathcal|operatorname)\{([^{}]*)\}/g,'$1')
-  .replace(/\\sqrt\{([^{}]+)\}/g,'âˆš($1)')
+  .replace(/\\sqrt\{([^{}]+)\}/g,'√($1)')
   .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,'<span class="fraction"><span>$1</span><span>$2</span></span>')
   .replace(/([_^])(?:\{([^{}]+)\}|([a-zA-Z0-9]))/g,(_,op,a,b)=>op==='^'?'<sup>'+(a||b)+'</sup>':'<sub>'+(a||b)+'</sub>')
 }
@@ -26,7 +26,7 @@ function answerHTML(value){
  const lines=text.replace(/\r\n?/g,'\n').split('\n')
  const chunks=[]
  const cells=s=>s.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim())
- const bullet=/^(\d+[.)]|[-+*â€¢])\s+(.+)/
+ const bullet=/^(\d+[.)]|[-+*•])\s+(.+)/
  for(let i=0;i<lines.length;i++){
   const line=lines[i].trim()
   if(!line)continue
@@ -71,15 +71,25 @@ function resultView(d,prompt,compare,retry,ranks){
   [['Source',(d.cached?'Cache · ':'')+(meta.provider||'Unknown')],
    ['Research pick',meta.recommended_model],['Requested model',meta.requested_model],
    ['Provider report',meta.reported_model||'Unconfirmed'],
-   [retry?'Eliminated':'Latency',retry?d.eliminated_models?.map(pretty).join(', ')||'None':d.latency_ms!=null?Number(d.latency_ms).toFixed(1)+' ms':'â€”'],
+   [retry?'Eliminated':'Latency',retry?d.eliminated_models?.map(pretty).join(', ')||'None':d.latency_ms!=null?Number(d.latency_ms).toFixed(1)+' ms':'—'],
    ['Retries',d.retries??d.evaluation?.retry_count??0],['Validation',d.evaluation?.status?pretty(d.evaluation.status):null]]
+ const usage=meta.usage
+ if(!compare && usage){
+  facts.push(['Input tokens',usage.input_tokens??'Unknown'],['Output tokens',usage.output_tokens??'Unknown'],
+   ['Est. token cost',usd(usage.estimated_usd)],['Provider calls',usage.calls.length])
+  if(d.cached)facts.push(['Est. avoided',usd(usage.avoided_usd)])
+  if(retry)facts.push(['Latency',usage.latency_ms+' ms'])
+ }
  const notes=[['Generation attempts',attempts],['Routing decision',d.routing_reasoning],['Validation notes',d.evaluation?.evaluation_notes]].filter(([,text])=>text)
- return '<section class="result"><div class="eyebrow">'+(compare?'Top recommendation':meta.reported_model?'Provider-reported model':'Requested model')+'</div><h2>'+esc(compare?pretty(d.top_recommended_model||'Result'):d.selected_model)+'</h2>'+
- '<dl>'+facts.filter(([,v])=>v!=null).map(([label,v])=>'<div><dt>'+label+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>'+
- '<details><summary>Submitted prompt</summary><pre>'+esc(prompt)+'</pre></details></section>'+
- (compare?'':'<section><div class="flex between"><h2>Answer</h2><button data-copy="answer">Copy answer</button></div><div class="answer">'+answerHTML(response)+'</div></section>')+
- (notes.length?'<section>'+notes.map(([title,body])=>'<details><summary>'+title+'</summary><div class="answer">'+answerHTML(body)+'</div></details>').join('')+'</section>':'')+
- (ranks?.length?'<section class="stack">'+scores(ranks)+'</section>':'')
+ const grid='<dl>'+facts.filter(([,v])=>v!=null).map(([label,v])=>'<div><dt>'+label+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>'
+ const ranking=ranks?.length?scores(ranks):''
+ if(compare)return '<section class="result"><div class="eyebrow">Top prediction</div><h2>'+esc(pretty(d.top_recommended_model||'Unknown'))+'</h2>'+grid+ranking+'</section>'
+ const label=[d.cached?'Cached answer':meta.provider, d.selected_model,usage?.latency_ms!=null?(usage.latency_ms/1000).toFixed(2)+' s':null].filter(Boolean).join(' · ')
+ return '<section class="reply"><div class="flex between"><h2>Answer</h2><button data-copy="answer">Copy answer</button></div><p>'+esc(label)+'</p><div class="answer">'+answerHTML(response)+'</div></section>'+
+ '<section><details><summary>How this answer was generated</summary>'+grid+
+ '<h3>Your question</h3><pre>'+esc(prompt)+'</pre>'+notes.map(([title,body])=>'<h3>'+title+'</h3><div class="answer">'+answerHTML(body)+'</div>').join('')+'</details>'+
+ (ranking?'<details><summary>Compare research scores</summary>'+ranking+'</details>':'')+'</section>'
+
 }
 document.addEventListener('click',async e=>{
  const btn=e.target.closest('button[data-copy]')

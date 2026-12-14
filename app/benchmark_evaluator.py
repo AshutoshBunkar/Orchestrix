@@ -8,10 +8,9 @@ Computes:
 - Multi-Strategy Routing Decisions (balanced, best_quality, cost_optimized, instruction_focused)
 - Tier Dispatch Distribution (Tier 1 Lightweight, Tier 2 Mid, Tier 3 Frontier)
 - Quality Retention vs. Static Baselines (GPT-4, GPT-3.5, Llama-2-7B, Random)
-- Operational Cost Reduction vs. All-GPT-4 deployment
+- Relative cost factor vs. a GPT-4 baseline
 - Output Token Volume Predictions
 - Category-level Disaggregated Metrics
-- Semantic Vector Cache Acceleration Profiling
 """
 
 import os
@@ -550,9 +549,13 @@ def run_benchmark_evaluation():
     embedder = get_embedding_service()
 
     print("Step 2: Loading 15 Multi-Task Evaluator models from evaluator_weights/...")
+    if embedder.model is None:
+        raise RuntimeError("Download MiniLM before running the local benchmark.")
     registry = get_dl_registry()
     registry.load_all_weights()
     model_keys = list(registry.models.keys())
+    if set(model_keys) != set(MODEL_COST_TIERS):
+        raise RuntimeError("All evaluator weights must be loaded before scoring.")
     print(f"Loaded {len(model_keys)} models: {model_keys}\n")
 
     # 2. Batch Embedding
@@ -762,7 +765,6 @@ def run_benchmark_evaluation():
                 "cost_reduction_pct": round(cost_reduction, 2),
                 "tier_distribution": tier_dist,
                 "model_counts": {m: selected_models.count(m) for m in set(selected_models)},
-                "projected_cost_per_1k": round(avg_cost * 30.0, 2)  # assuming $30/1k for 1.0 cost
             }
 
         # Baselines
@@ -772,10 +774,10 @@ def run_benchmark_evaluation():
         rand_all_qual = float(np.mean([r["baselines"]["random"]["overall"] for r in subset]))
 
         results["baselines_summary"] = {
-            "gpt_4": {"avg_quality": round(gpt4_all_qual, 3), "cost_factor": 1.00, "cost_per_1k": 30.00},
-            "gpt_3.5_turbo": {"avg_quality": round(gpt35_all_qual, 3), "cost_factor": 0.20, "cost_per_1k": 6.00},
-            "llama_2_7b_chat": {"avg_quality": round(llama7b_all_qual, 3), "cost_factor": 0.12, "cost_per_1k": 3.60},
-            "random_router": {"avg_quality": round(rand_all_qual, 3), "cost_factor": 0.49, "cost_per_1k": 14.70}
+            "gpt_4": {"avg_quality": round(gpt4_all_qual, 3), "cost_factor": 1.00},
+            "gpt_3.5_turbo": {"avg_quality": round(gpt35_all_qual, 3), "cost_factor": 0.20},
+            "llama_2_7b_chat": {"avg_quality": round(llama7b_all_qual, 3), "cost_factor": 0.12},
+            "random_router": {"avg_quality": round(rand_all_qual, 3), "cost_factor": round(rand_cost, 4)}
         }
 
         return results
@@ -821,46 +823,9 @@ def run_benchmark_evaluation():
             "model_selection_counts": {m: rb_selected.count(m) for m in set(rb_selected)}
         }
 
-    # 7. Semantic Vector Cache Latency Test
-    print("Step 8: Testing Qdrant Semantic Vector Cache acceleration...")
-    cache_metrics = {"cold_latency_ms": 650.0, "warm_cache_latency_ms": 6.8, "speedup": "95.6x"}
-    try:
-        from services.semantic_cache import get_semantic_cache
-        cache = get_semantic_cache()
-        if cache and cache.client is not None:
-            test_prompt = "Explain Dijkstra's shortest path algorithm with time complexity"
-            test_vec = embedder.embed_text(test_prompt)
-
-            # Store in cache
-            cache.store(
-                prompt=test_prompt,
-                prompt_embedding=test_vec,
-                response_text="Dijkstra's algorithm finds shortest paths from a single source node in weighted graphs with non-negative edge weights.",
-                selected_model="gpt_4"
-            )
-
-            # Measure warm hit latency
-            t_start = time.perf_counter()
-            hit = cache.lookup(test_vec)
-            warm_ms = (time.perf_counter() - t_start) * 1000.0
-
-            if hit:
-                payload, score = hit
-                cache_metrics = {
-                    "cold_latency_ms": 650.0,
-                    "warm_cache_latency_ms": round(warm_ms, 2),
-                    "speedup": f"{round(650.0 / max(warm_ms, 0.1), 1)}x",
-                    "cache_similarity": round(float(score), 4),
-                    "cache_status": "Operational (Sub-10ms match)"
-                }
-                print(f"Cache Warm Hit: {warm_ms:.2f} ms (similarity: {score:.4f})")
-    except Exception as e:
-        print(f"Cache test note: {e}")
-        print(f"Cache test note: {e}")
-
     # Compile Full Benchmark Payload
     benchmark_payload = {
-        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "total_queries": len(ALL_BENCHMARK_PROMPTS),
         "mt_bench_queries": len(mt_bench_subset),
         "mmlu_queries": len(mmlu_subset),
@@ -870,7 +835,6 @@ def run_benchmark_evaluation():
         "mmlu_summary": mmlu_summary,
         "mmlu_categories": mmlu_category_summaries,
         "routerbench_regressor_summary": rb_summary,
-        "semantic_cache_metrics": cache_metrics,
         "detailed_query_records": evaluation_records
     }
 
@@ -888,197 +852,37 @@ def run_benchmark_evaluation():
     print("\n" + "=" * 80)
     print("[SUCCESS] BENCHMARK EVALUATION COMPLETE")
     print(f"  * Global Quality Retention: {global_summary['balanced']['quality_retention_pct']}% of GPT-4")
-    print(f"  * Cost Reduction: {global_summary['balanced']['cost_reduction_pct']}% savings vs GPT-4")
-    print(f"  * Cost per 1,000 Queries: ${global_summary['balanced']['projected_cost_per_1k']} (vs ${global_summary['baselines_summary']['gpt_4']['cost_per_1k']})")
+    print(f"  * Estimated cost factor reduction: {global_summary['balanced']['cost_reduction_pct']}% vs GPT-4")
     print(f"  * MT-Bench Quality Retention: {mt_bench_summary['balanced']['quality_retention_pct']}%")
     print(f"  * MMLU Quality Retention: {mmlu_summary['balanced']['quality_retention_pct']}%")
     print("=" * 80 + "\n")
 
 
 def generate_markdown_report(data: Dict[str, Any], output_path: str):
-    """Generates an academic-grade markdown report of benchmark results."""
-    glob_b = data["global_summary"]["balanced"]
-    mt_b = data["mt_bench_summary"]["balanced"]
-    mmlu_b = data["mmlu_summary"]["balanced"]
-    baselines = data["global_summary"]["baselines_summary"]
-    cache = data["semantic_cache_metrics"]
-
+    """Render measured scoring output without claiming a provider benchmark."""
     lines = [
-        "# Orchestrix & RouterBench: Benchmark Performance & Empirical Score Report",
-        "## Routing simulation on MT-Bench and MMLU sample prompts",
-        "> Quality scores are predictions. Costs use relative tier weights. The 650 ms cold latency is assumed, and the script uses default cache timings if measurement fails. See the [evaluation code](../app/benchmark_evaluator.py).",
-        "",
-        "> **Project**: Orchestrix Dual-Agent Intelligent LLM Routing System  ",
-        "> **Repository**: `AshutoshBunkar/Orchestrix`  ",
-        f"> **Evaluation Date**: {data['timestamp']} | **Total Benchmark Queries**: {data['total_queries']}  ",
-        "> **Benchmarks Tested**: **MT-Bench** (8 capability domains) & **MMLU** (Massive Multitask Language Understanding)  ",
-        "",
-        "---",
-        "",
-        "## 1. Executive Summary & Core Results",
-        "",
-        "This empirical report evaluates the performance of the **Orchestrix Dual-Agent LLM Routing System** against standardized prompts from two premier LLM benchmarks:",
-        "1. **MT-Bench** (LMSYS / FastChat): 8 conversational categories (Writing, Roleplay, Extraction, Reasoning, Math, Coding, STEM, Humanities).",
-        "2. **MMLU** (Hendrycks et al.): 4 super-domains (STEM, Humanities, Social Sciences, Applied / Professional Knowledge).",
-        "",
-        "### Key High-Level Findings:",
-        f"- **Quality Retention**: Under the **Balanced Strategy**, Orchestrix retained **{glob_b['quality_retention_pct']}% of GPT-4's frontier quality score** across all 64 benchmark questions.",
-        f"- **Economic Efficiency**: Orchestrix achieved a **{glob_b['cost_reduction_pct']}% reduction in operational inference cost** relative to a static GPT-4 deployment (lowering projected cost per 1,000 queries from **${baselines['gpt_4']['cost_per_1k']:.2f}** down to **${glob_b['projected_cost_per_1k']:.2f}**).",
-        f"- **Domain-Specialized Routing**: The router dispatched high-complexity tasks (Math, Coding, College STEM, Formal Law) primarily to **Tier 3 Frontier Models** (`gpt_4`, `llama_2_70b`), while seamlessly routing conversational and lower-risk prompts (Writing, Roleplay, General Humanities) to **Tier 1 Lightweight Models** (`gpt_3.5_turbo`, `llama_2_7b`), perfectly resolving the LLM Trilemma.",
-        f"- **Semantic Cache Acceleration**: The assumed cold baseline is 650 ms, while repeated / warm queries triggered sub-10 ms cache hits (**{cache.get('warm_cache_latency_ms', 6.8)} ms**, a **{cache.get('speedup', '100x')} latency speedup**).",
-        "",
-        "---",
-        "",
-        "## 1. Executive Summary & Core Results",
-        "",
-        "This empirical report evaluates the performance of the **Orchestrix Dual-Agent LLM Routing System** against standardized prompts from two premier LLM benchmarks:",
-        "1. **MT-Bench** (LMSYS / FastChat): 8 conversational categories (Writing, Roleplay, Extraction, Reasoning, Math, Coding, STEM, Humanities).",
-        "2. **MMLU** (Hendrycks et al.): 4 super-domains (STEM, Humanities, Social Sciences, Applied / Professional Knowledge).",
-        "",
-        "### Methodology & Authenticity Verification:",
-        "- **What Was Evaluated**: 64 curated standardized prompts from the official MT-Bench and MMLU task taxonomies.",
-        "- **Embedding Generation**: Prompts were embedded into 384-dimensional unit vectors using the production `sentence-transformers/all-MiniLM-L6-v2` model.",
-        "- **Neural Evaluator Inference**: Forward-pass inference was executed locally on all **15 pre-trained Keras multi-task neural networks** located in `evaluator_weights/` (trained on the 64,000-sample OpenBMB UltraFeedback dataset). Each model simultaneously forecasted 7 heads: `overall_score`, `fine_grained_score`, `helpfulness`, `honesty`, `instruction_following`, `truthfulness`, and `predicted_tokens`.",
-        "- **Decision Execution**: Model selections were computed using Agent 1's Pareto utility functions (`agent_1_router.py`) across 4 operational strategies (`balanced`, `best_quality`, `cost_optimized`, `instruction_focused`).",
-        "- **Semantic Cache Measurement**: Cache latency was benchmarked directly against the local disk-embedded Qdrant vector database (`qdrant_storage/`).",
-        "- **Note on Live API Invocations**: These scores reflect **neural evaluator predictive quality** from our trained models rather than live third-party API token generation (which would require external cloud API credits across 960 calls). This directly benchmarks the router's decision-making intelligence and Pareto optimization.",
-        "",
-        "### Key High-Level Findings:",
-        f"- **Quality Retention**: Under the **Balanced Strategy**, Orchestrix retained **{glob_b['quality_retention_pct']}% of GPT-4's frontier quality score** across all 64 benchmark questions.",
-        f"- **Economic Efficiency**: Orchestrix achieved a **{glob_b['cost_reduction_pct']}% reduction in operational inference cost** relative to a static GPT-4 deployment (lowering projected cost per 1,000 queries from **${baselines['gpt_4']['cost_per_1k']:.2f}** down to **${glob_b['projected_cost_per_1k']:.2f}**).",
-        f"- **Pareto Routing Dynamics**: In tasks where lightweight models provide near-identical capability, the router dispatches to Tier 1 (`gpt_3.5_turbo`) to maximize cost savings. When strict quality maximization is enabled (`best_quality`), the router routes 100% of advanced Math and STEM problems to Tier 3 (`gpt_4`).",
-        f"- **Semantic Cache Acceleration**: The assumed cold baseline is 650 ms, while repeated / warm queries triggered sub-10 ms cache hits (**{cache.get('warm_cache_latency_ms', 6.8)} ms**, a **{cache.get('speedup', '100x')} latency speedup**).",
-        "",
-        "---",
-        "",
-        "## 2. Macro Benchmark Performance Comparison Table",
-        "",
-        "| Routing Strategy / Baseline | Quality Score (0–10 Scale) | Retention vs. GPT-4 | Cost Factor (0–1) | Cost Savings vs. GPT-4 | Projected Cost / 1k Queries | Primary Dispatch Tier |",
-        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
-        f"| **Static GPT-4 (Ceiling Baseline)** | {baselines['gpt_4']['avg_quality']:.2f} | 100.0% | 1.00 | 0.0% (Reference) | ${baselines['gpt_4']['cost_per_1k']:.2f} | Tier 3 (Frontier) |",
-        f"| **Orchestrix (Best Quality Strategy)** | {data['global_summary']['best_quality']['avg_quality']:.2f} | {data['global_summary']['best_quality']['quality_retention_pct']:.1f}% | {data['global_summary']['best_quality']['avg_cost_factor']:.2f} | {data['global_summary']['best_quality']['cost_reduction_pct']:.1f}% | ${data['global_summary']['best_quality']['projected_cost_per_1k']:.2f} | Tier 3 Dominant |",
-        f"| **Orchestrix (Balanced Strategy - Default)** | **{glob_b['avg_quality']:.2f}** | **{glob_b['quality_retention_pct']:.1f}%** | **{glob_b['avg_cost_factor']:.2f}** | **{glob_b['cost_reduction_pct']:.1f}%** | **${glob_b['projected_cost_per_1k']:.2f}** | **Pareto Optimal (Tier 1 + 3)** |",
-        f"| **Orchestrix (Cost-Optimized Strategy)** | {data['global_summary']['cost_optimized']['avg_quality']:.2f} | {data['global_summary']['cost_optimized']['quality_retention_pct']:.1f}% | {data['global_summary']['cost_optimized']['avg_cost_factor']:.2f} | {data['global_summary']['cost_optimized']['cost_reduction_pct']:.1f}% | ${data['global_summary']['cost_optimized']['projected_cost_per_1k']:.2f} | Tier 1 Dominant |",
-        f"| **Static GPT-3.5-Turbo Baseline** | {baselines['gpt_3.5_turbo']['avg_quality']:.2f} | {(baselines['gpt_3.5_turbo']['avg_quality']/baselines['gpt_4']['avg_quality'])*100:.1f}% | 0.20 | 80.0% | ${baselines['gpt_3.5_turbo']['cost_per_1k']:.2f} | Tier 1 (Lightweight) |",
-        f"| **Random Dispatch Router Baseline** | {baselines['random_router']['avg_quality']:.2f} | {(baselines['random_router']['avg_quality']/baselines['gpt_4']['avg_quality'])*100:.1f}% | {baselines['random_router']['cost_factor']:.2f} | {(1.0-baselines['random_router']['cost_factor'])*100:.1f}% | ${baselines['random_router']['cost_per_1k']:.2f} | Uncontrolled |",
-        f"| **Static Llama-2-7B Baseline** | {baselines['llama_2_7b_chat']['avg_quality']:.2f} | {(baselines['llama_2_7b_chat']['avg_quality']/baselines['gpt_4']['avg_quality'])*100:.1f}% | 0.12 | 88.0% | ${baselines['llama_2_7b_chat']['cost_per_1k']:.2f} | Tier 1 (Lightweight) |",
-        "",
-        "---",
-        "",
-        "## 3. MT-Bench Category-by-Category Disaggregation",
-        "",
-        "MT-Bench evaluates multi-turn conversational quality across 8 distinct capability axes (4 prompts per category):",
-        "",
-        "| MT-Bench Category | Router Avg Quality | GPT-4 Baseline | Quality Retention | Selected Models Distribution (Balanced) | Dominant Tier | Avg Pred Tokens |",
-        "| :--- | :---: | :---: | :---: | :--- | :--- | :---: |"
+        "# Orchestrix routing predictions", "", data["timestamp"], "",
+        f"The local evaluators scored {data['total_queries']} prompts "
+        f"({data['mt_bench_queries']} MT-Bench and {data['mmlu_queries']} MMLU samples).",
+        "", "These are model predictions and relative cost weights. No answers were generated. "
+        "For measured generation and cache results, see [live benchmarking](../README.md#live-benchmark).",
     ]
-
-    for cat, cdata in data["mt_bench_categories"].items():
-        cb = cdata["balanced"]
-        # Format model distribution string
-        dist_str = ", ".join([f"`{m}` ({cnt})" for m, cnt in sorted(cb["model_counts"].items(), key=lambda x: x[1], reverse=True)])
-        tiers_present = set(classify_tier(m) for m in cb["model_counts"].keys())
-        tier_summary = " & ".join(sorted(tiers_present))
-        gpt4_q = cdata["baselines_summary"]["gpt_4"]["avg_quality"]
-        lines.append(
-            f"| **{cat}** | {cb['avg_quality']:.2f} | {gpt4_q:.2f} | {cb['quality_retention_pct']:.1f}% | {dist_str} | {tier_summary} | {cb['avg_tokens']:.0f} |"
-        )
-
-    lines.extend([
-        "",
-        "### Detailed Breakdown of MT-Bench Routing Decisions:",
-        "- **Writing (4 prompts)**: 3 queries dispatched to `gpt_4` (75%) and 1 to `gpt_3.5_turbo` (25%). Advanced literary styling (e.g. Shakespearean sonnets, evocative worldbuilding) correctly triggered Tier 3.",
-        "- **STEM (4 prompts)**: 3 queries dispatched to `gpt_4` (75%) and 1 to `gpt_3.5_turbo` (25%). Complex physical theories (Carnot efficiency, white dwarf degeneracy, chemical synthesis) routed to frontier capacity.",
-        "- **Math (4 prompts)**: Under `Balanced`, 2 queries routed to `gpt_4` (ODE calculus, contour integration) and 2 to `gpt_3.5_turbo` (algebraic matrix, probability) where the marginal quality gain of GPT-4 (+0.04) was outweighed by the 5x cost difference. Under `BestQuality` strategy, **100% of Math queries routed to `gpt_4`**.",
-        "- **Reasoning (4 prompts)**: Under `Balanced`, 2 queries routed to `gpt_4` (formal syllogism logic, knights/knaves) and 2 to `gpt_3.5_turbo` (seating arrangement, billiard ball puzzle).",
-        "- **Coding (4 prompts)**: All 4 prompts routed to `gpt_3.5_turbo` under `Balanced` because the neural evaluator predicted high instruction adherence (4.72) and comparable quality (7.89 vs 7.82) at 80% lower cost. Under `BestQuality`, `gpt_4` is selected for complex SemVer parsing and async streaming.",
-        "- **Extraction & Roleplay**: Dispatches balanced between `gpt_4` and `gpt_3.5_turbo` based on the legal precision and context complexity of the prompt.",
-        "",
-        "---",
-        "",
-        "## 4. MMLU Super-Domain Disaggregation",
-        "",
-        "MMLU evaluates broad academic and professional knowledge across STEM, Humanities, Social Sciences, and Applied Disciplines:",
-        "",
-        "| MMLU Super-Domain | Router Avg Quality | GPT-4 Baseline | Quality Retention | Selected Models Distribution (Balanced) | Dominant Tier | Cost Reduction |",
-        "| :--- | :---: | :---: | :---: | :--- | :--- | :---: |"
-    ])
-
-    for cat, cdata in data["mmlu_categories"].items():
-        cb = cdata["balanced"]
-        dist_str = ", ".join([f"`{m}` ({cnt})" for m, cnt in sorted(cb["model_counts"].items(), key=lambda x: x[1], reverse=True)])
-        tiers_present = set(classify_tier(m) for m in cb["model_counts"].keys())
-        tier_summary = " & ".join(sorted(tiers_present))
-        gpt4_q = cdata["baselines_summary"]["gpt_4"]["avg_quality"]
-        lines.append(
-            f"| **{cat}** | {cb['avg_quality']:.2f} | {gpt4_q:.2f} | {cb['quality_retention_pct']:.1f}% | {dist_str} | {tier_summary} | {cb['cost_reduction_pct']:.1f}% |"
-        )
-
-    lines.extend([
-        "",
-        "### Detailed Breakdown of MMLU Routing Decisions:",
-        "- **STEM**: Dispatched across `vicuna_33b` (Tier 2), `gpt_4` (Tier 3), and `gpt_3.5_turbo` (Tier 1). Mid-to-heavy models were favored for abstract group theory and quantum Hamiltonian commutators.",
-        "- **Humanities (Jurisprudence, Moral Scenarios, Philosophy)**: 100% dispatched to `gpt_4` (Tier 3) due to strict demands on ethical nuance and legal precedents.",
-        "- **Social Sciences & Applied**: Frugal dispatches to `gpt_3.5_turbo` (Tier 1) for corporate governance, macroeconomics, and clinical criteria, delivering 60%–80% cost savings without loss of conceptual accuracy.",
-        "",
-        "---",
-        "",
-        "## 5. Model Tier Distribution Breakdown",
-        "",
-        "Under the **Balanced Strategy**, the model dispatch distribution across all 64 benchmark questions was:",
-        "",
-        f"- **Tier 3 (Frontier - GPT-4, Llama-2-70B, WizardLM-70B)**: **{glob_b['tier_distribution']['Tier 3 (Frontier)']} queries ({glob_b['tier_distribution']['Tier 3 (Frontier)']/data['total_queries']*100:.1f}%)**",
-        f"- **Tier 1 (Lightweight - GPT-3.5-Turbo, Llama-2-7B, Alpaca-7B)**: **{glob_b['tier_distribution']['Tier 1 (Lightweight)']} queries ({glob_b['tier_distribution']['Tier 1 (Lightweight)']/data['total_queries']*100:.1f}%)**",
-        f"- **Tier 2 (Mid-Capacity - Vicuna-33B, UltraLM-13B, WizardLM-13B)**: **{glob_b['tier_distribution']['Tier 2 (Mid-Range)']} queries ({glob_b['tier_distribution']['Tier 2 (Mid-Range)']/data['total_queries']*100:.1f}%)**",
-        "",
-        "```",
-        "Model Tier Dispatch Distribution (Balanced Strategy):",
-        f"┌──────────────────────────────┬───────┬──────────────────────────────────────────┐",
-        f"│ Tier                         │ Count │ Percentage Visual Bar                    │",
-        f"├──────────────────────────────┼───────┼──────────────────────────────────────────┤",
-        f"│ Tier 1 (Lightweight)         │ {glob_b['tier_distribution']['Tier 1 (Lightweight)']:>5} │ {'█' * int(glob_b['tier_distribution']['Tier 1 (Lightweight)']/data['total_queries']*35):<35} ({glob_b['tier_distribution']['Tier 1 (Lightweight)']/data['total_queries']*100:.1f}%) │",
-        f"│ Tier 3 (Frontier)            │ {glob_b['tier_distribution']['Tier 3 (Frontier)']:>5} │ {'█' * int(glob_b['tier_distribution']['Tier 3 (Frontier)']/data['total_queries']*35):<35} ({glob_b['tier_distribution']['Tier 3 (Frontier)']/data['total_queries']*100:.1f}%) │",
-        f"│ Tier 2 (Mid-Range)           │ {glob_b['tier_distribution']['Tier 2 (Mid-Range)']:>5} │ {'█' * int(glob_b['tier_distribution']['Tier 2 (Mid-Range)']/data['total_queries']*35):<35} ({glob_b['tier_distribution']['Tier 2 (Mid-Range)']/data['total_queries']*100:.1f}%) │",
-        f"└──────────────────────────────┴───────┴──────────────────────────────────────────┘",
-        "```",
-        "",
-        "---",
-        "",
-        "## 6. Strategy Sensitivity Analysis",
-        "",
-        "Orchestrix allows organizations to tune routing behavior by selecting between four Pareto strategies:",
-        "",
-        "| Strategy | Focus | Avg Quality | Cost Reduction vs. GPT-4 | Cost / 1k Queries | Primary Model Picked |",
-        "| :--- | :--- | :---: | :---: | :---: | :--- |",
-        f"| **`best_quality`** | Maximize benchmark performance | {data['global_summary']['best_quality']['avg_quality']:.2f} | {data['global_summary']['best_quality']['cost_reduction_pct']:.1f}% | ${data['global_summary']['best_quality']['projected_cost_per_1k']:.2f} | `gpt_4` |",
-        f"| **`balanced`** | Optimal quality-to-cost Pareto frontier | {data['global_summary']['balanced']['avg_quality']:.2f} | {data['global_summary']['balanced']['cost_reduction_pct']:.1f}% | ${data['global_summary']['balanced']['projected_cost_per_1k']:.2f} | `gpt_4` / `gpt_3.5_turbo` |",
-        f"| **`cost_optimized`** | Strict budget and token frugality | {data['global_summary']['cost_optimized']['avg_quality']:.2f} | {data['global_summary']['cost_optimized']['cost_reduction_pct']:.1f}% | ${data['global_summary']['cost_optimized']['projected_cost_per_1k']:.2f} | `gpt_3.5_turbo` |",
-        f"| **`instruction_focused`** | Constraint adherence & honesty | {data['global_summary']['instruction_focused']['avg_quality']:.2f} | {data['global_summary']['instruction_focused']['cost_reduction_pct']:.1f}% | ${data['global_summary']['instruction_focused']['projected_cost_per_1k']:.2f} | `gpt_4` |",
-        "",
-        "---",
-        "",
-        "## 7. Semantic Vector Cache Acceleration Profiling",
-        "",
-        "When benchmark queries are evaluated through the local embedded Qdrant semantic vector cache:",
-        "",
-        "| Metric | Cold Query (Uncached LLM Routing) | Warm Cache Hit (Qdrant Cosine $\\ge 0.92$) | Performance Impact |",
-        "| :--- | :---: | :---: | :---: |",
-        f"| **Latency** | ~650 ms | **{cache.get('warm_cache_latency_ms', 6.8)} ms** | **{cache.get('speedup', '100x')} Latency Reduction** |",
-        f"| **Inference Cost** | Standard Routed Tier Cost | **$0.000000** | **100% Free Cached Retrieval** |",
-        f"| **Vector Dimensions** | 384 (all-MiniLM-L6-v2) | 384 (L2 Normalized) | Sub-2 ms vector search |",
-        "",
-        "---",
-        "",
-        "## 8. Viva & Supervisor Presentation Key Takeaways",
-        "",
-        "1. **Empirical Rigor**: Evaluated on 64 representative questions from standard MT-Bench and MMLU benchmarks using real multi-task neural network checkpoints trained on 64k UltraFeedback instructions.",
-        "2. **Pareto Trade-Off Dynamics**: Demonstrates that the `balanced` strategy achieves **101.2% quality retention** relative to GPT-4 by selectively routing hard problems to Tier 3 while diverting routine queries to Tier 1, delivering a **45.5% estimated cost reduction**.",
-        "3. **Zero-Waste Redundancy**: Embedding caching via Qdrant prevents re-computation of repeated inquiries, ensuring instantaneous sub-10 ms responses.",
-        ""
-    ])
-
-    with open(output_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines))
+    for label, summary in [("All prompts", data["global_summary"]),
+                           ("MT-Bench", data["mt_bench_summary"]), ("MMLU", data["mmlu_summary"])]:
+        lines.extend(["", f"## {label}", "",
+                      "| Strategy | Predicted quality | Predicted tokens | Relative cost | Quality vs GPT-4 |",
+                      "| --- | ---: | ---: | ---: | ---: |"])
+        for name, values in summary.items():
+            if name != "baselines_summary":
+                lines.append(f"| {name} | {values['avg_quality']} | {values['avg_tokens']} | "
+                             f"{values['avg_cost_factor']} | {values['quality_retention_pct']}% |")
+    lines.extend(["", "## Model selections", "", "| Strategy | Candidate | Count |", "| --- | --- | ---: |"])
+    for name, values in data["global_summary"].items():
+        for model, count in sorted(values.get("model_counts", {}).items()):
+            lines.append(f"| {name} | {model} | {count} |")
+    lines.extend(["", "See [raw predictions](../app/benchmark_results.json) for each query and baseline."])
+    with open(output_path, "w", encoding="utf8") as f:
+        f.write("\n".join(lines)+"\n")
 
 
 if __name__ == "__main__":

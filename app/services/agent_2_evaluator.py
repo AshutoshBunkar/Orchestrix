@@ -1,8 +1,13 @@
 import json
+from time import perf_counter
+from services.metrics import record
+from services.cooldown import gate, CoolingDown
+from services.local_checks import solve
+from services.llm_executor import _failure_reason
 import logging
 from typing import Optional, Tuple
 from core.config import settings
-from services.llm_executor import _answer_text
+from services.llm_executor import _answer_text, gemini_sampling
 
 logger = logging.getLogger(__name__)
 
@@ -48,13 +53,15 @@ def is_response_acceptable(response: str) -> bool:
 
 class Agent2Evaluator:
     """
-    Agent 2: Response Evaluator and Validator using LLM-as-a-Judge (Gemini 2.5 Flash)
+    Agent 2: Response Evaluator and Validator using LLM-as-a-Judge (Gemini)
     along with heuristic and basic error checks.
     """
 
     def __init__(self, use_judge=True):
-        self.validator_model = settings.VALIDATOR_MODEL  # gemini-2.5-flash
+        self.validator_model = settings.VALIDATOR_MODEL
         self._validator_client = None
+        self.judge_requested = use_judge and bool(settings.GEMINI_API_KEY or settings.GOOGLE_API_KEY)
+        self.method = "local_checks"
         if use_judge:
             self._init_validator_client()
 
@@ -66,7 +73,7 @@ class Agent2Evaluator:
                 self._validator_client = ChatGoogleGenerativeAI(
                     model=self.validator_model,
                     google_api_key=gemini_key,
-                    temperature=0.1,
+                    **gemini_sampling(self.validator_model, 0.1),
                     max_output_tokens=512, timeout=settings.PROVIDER_TIMEOUT_SECONDS, max_retries=0
                 )
                 logger.info(f"Agent 2 initialized LLM validator with {self.validator_model}")
@@ -78,6 +85,7 @@ class Agent2Evaluator:
         """
         Validates response combining basic acceptance check and optional Gemini judge.
         """
+        self.method = "local_checks"
         if not is_response_acceptable(response_text):
             return False, "Response is empty or contains error strings."
 
@@ -92,7 +100,17 @@ class Agent2Evaluator:
             if unique_ratio < 0.20:
                 return False, f"Degenerative repetition loop detected (unique ratio {unique_ratio:.2f})."
 
+        if settings.VALIDATION_MODE == "adaptive":
+            expected = solve(prompt)
+            if expected is not None:
+                self.method = "calculation"
+                if response_text.strip() == expected:
+                    return True, "Verified independently by local calculation."
+                return False, "Answer differs from the local calculation or requested format."
+
         # Optional LLM Judge if Gemini API key is configured and prompt is passed
+        if self.judge_requested and prompt:
+            self.method = "judge_unavailable"
         if self._validator_client is not None and prompt:
             try:
                 from langchain_core.messages import HumanMessage, SystemMessage
@@ -101,14 +119,26 @@ class Agent2Evaluator:
                     'Respond strictly in JSON: {"valid": true, "reason": "..."}'
                 )
                 user_msg = f"User Prompt:\n{prompt}\n\nCandidate Response ({selected_model}):\n{response_text[:1500]}"
-                judge_response = self._validator_client.invoke([
-                    SystemMessage(content=system_prompt),
-                    HumanMessage(content=user_msg)
-                ])
+                with gate.permit("Gemini", _failure_reason):
+                    started = perf_counter()
+                    judge_response = None
+                    try:
+                        judge_response = self._validator_client.invoke([
+                            SystemMessage(content=system_prompt),
+                            HumanMessage(content=user_msg)
+                        ])
+                    finally:
+                        info = getattr(judge_response, "response_metadata", None) or {}
+                        record("judge", "Gemini", self.validator_model, started, judge_response,
+                               info.get("model_name") or info.get("model"))
                 raw = _answer_text(judge_response)
                 data = json.loads(raw[raw.index("{"):raw.rindex("}") + 1])
                 if isinstance(data.get("valid"), bool):
+                    self.method = "judge"
                     return data["valid"], f"{self.validator_model}: {data.get('reason', 'Reviewed')}"
+            except CoolingDown:
+                self.method = "judge_cooldown"
+                return True, "Local checks passed. Judge skipped during provider cooldown."
             except Exception:
                 logger.warning("Optional judge unavailable or returned invalid JSON")
             return True, "Local checks passed. Optional judge did not return a verdict."

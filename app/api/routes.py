@@ -5,6 +5,8 @@ from typing import Dict, List
 
 from fastapi import APIRouter, HTTPException, status
 from core.config import settings
+from services import metrics
+from services.local_checks import solve
 from core.dl_loader import get_dl_registry
 from services.embedding_service import get_embedding_service
 from services.semantic_cache import get_semantic_cache
@@ -19,7 +21,36 @@ from models.schemas import (
 router = APIRouter(prefix="/api/v1", tags=["Orchestrix"])
 
 
+@router.get("/metrics")
+def live_metrics():
+    """Rolling generation totals for this process. No prompts or answers."""
+    with metrics.lock:
+        rows = list(metrics.history)
+    return dict(window=metrics.history.maxlen, price_date=metrics.PRICE_DATE,
+                sources=metrics.SOURCES, **metrics.summarize(rows))
+
+
 def _generate(request):
+    started = time.perf_counter()
+    calls = []
+    token = metrics.current_calls.set(calls)
+    result = None
+    try:
+        result = _dispatch(request)
+    finally:
+        metrics.current_calls.reset(token)
+        cached = bool(result and result.cached)
+        original = result.metadata.get("original_estimated_usd") if cached else None
+        usage = metrics.request_metrics(calls, started, cached, original)
+        with metrics.lock:
+            metrics.history.append(dict(**usage, success=result is not None, cache_enabled=request.use_cache))
+    result.metadata["usage"] = usage
+    if isinstance(result, RouteResponse):
+        result.latency_ms = usage["latency_ms"]
+    return result
+
+
+def _dispatch(request):
     """Shared policy for generation, strict overrides, validation and cache isolation."""
     started = time.perf_counter()
     ask = isinstance(request, AskRequest)
@@ -40,7 +71,8 @@ def _generate(request):
     tokens = 1024 if ask else request.max_tokens or 1024
     retries = request.max_retries if ask else settings.MAX_EVALUATOR_RETRIES
     scope = hashlib.sha256(json.dumps([
-        "live-v1", ask, strategy, forced, subset, temperature, tokens, retries,
+        "live-v3", settings.VALIDATION_MODE, bool(settings.GEMINI_API_KEY or settings.GOOGLE_API_KEY), ask, strategy, forced, subset, temperature, tokens, retries,
+        solve(request.prompt) if settings.VALIDATION_MODE == "adaptive" else None,
         settings.VALIDATOR_MODEL, [(k, v.provider, v.model) for k, v in targets.items()]
     ]).encode()).hexdigest()
     try:
@@ -94,6 +126,7 @@ def _generate(request):
             attempt["outcome"] = str(exc)
             continue
         valid, notes = evaluator.validate_response(text, request.prompt, meta["reported_model"] or target.model)
+        attempt["validation"] = evaluator.method
         if not valid:
             attempt["outcome"] = "validation_failed"
             continue
@@ -114,8 +147,11 @@ def _generate(request):
         if len(attempts) > 1:
             reasoning += " Earlier attempts failed: " + ", ".join(
                 f"{a['target']} ({a['outcome']})" for a in attempts[:-1])
-        if cache:
-            cache.store(request.prompt, embedding, text, meta["reported_model"] or target.model, metadata=meta)
+        meta["validation"] = evaluator.method
+        meta["cache_stored"] = False
+        if cache and evaluator.method not in ("judge_cooldown", "judge_unavailable"):
+            meta["original_estimated_usd"] = metrics.total(metrics.current_calls.get(), "estimated_usd")
+            meta["cache_stored"] = cache.store(request.prompt, embedding, text, meta["reported_model"] or target.model, metadata=meta)
         return result(text, meta, evaluation, reasoning)
 
     failures = ", ".join(f"{a['target']} ({a['outcome']})" for a in attempts)

@@ -1,6 +1,7 @@
 const $ = s => document.querySelector(s)
 const main = $('main')
 const paths = {
+ send:'M12 20V4m-7 7 7-7 7 7',
  dashboard:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  studio:'M21 14a4 4 0 0 1-4 4H9l-6 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z M8 9h8M8 13h4',
  compare:'M4 20V10h4v10z M10 20V4h4v16z M16 20V8h4v12z',
@@ -18,12 +19,12 @@ const paths = {
 }
 const icon = k => `<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[k]}"/></svg>`
 const esc = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const pages = {dashboard:'Dashboard',studio:'Prompt studio',compare:'Model comparison',retry:'Retry inspector',models:'Model directory',log:'Benchmark log',settings:'Settings'}
+const pages = {dashboard:'Dashboard',studio:'Ask Orchestrix',compare:'Model comparison',retry:'Retry inspector',models:'Model directory',log:'Benchmark log',settings:'Settings'}
 const strategies = {balanced:'Balanced',best_quality:'Best quality',cost_optimized:'Cost optimized',instruction_focused:'Instruction focused'}
 const pretty = s => s.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()).replace('Gpt ','GPT-').replace('Llama 2 ','Llama 2 ').replace('Ultralm','UltraLM').replace('Wizardlm','WizardLM')
 const options = (obj,value) => Object.entries(obj).map(([k,v])=>`<option value="${esc(k)}" ${value===k?'selected':''}>${esc(v)}</option>`).join('')
 const nav = k => `<a href="#${k}">${icon(k)}${pages[k]}</a>`
-$('nav').innerHTML='<small>Workspace</small>'+['dashboard','studio','compare','retry'].map(nav).join('')+'<small>Resources</small>'+nav('models')+nav('log')
+$('nav').innerHTML='<small>Workspace</small>'+['studio','dashboard','compare','retry'].map(nav).join('')+'<small>Resources</small>'+nav('models')+nav('log')
 $('#settings').insertAdjacentHTML('afterbegin',icon('settings'))
 const mobile = matchMedia('(max-width:1050px)')
 function syncMenu(){
@@ -81,6 +82,7 @@ async function health(){
   btn.className='ok'
   btn.onclick=()=>modal('System status',`<p>${esc(h.evaluator_models_loaded)} evaluator models loaded</p><p>Vector cache: ${h.vector_cache_active?'Active':'Inactive'}</p><p>Providers: ${esc(h.available_api_keys?.join(', ')||'None')}</p>`)
  }catch{
+  liveTargets={}
   btn.textContent='API offline'
   btn.className=''
   btn.onclick=()=>location.hash='settings'
@@ -130,29 +132,57 @@ function plot(){
   const v=min+(max-min)*i/4
   return `<text x="0" y="${y(v)+4}">${v.toFixed(2)}</text><path d="M36 ${y(v)}H${end}" stroke="var(--line)" stroke-dasharray="4 4"/>`
  }).join('')+[B,A].map((v,j)=>series('line'+j,colors[1-j],v.map((n,i)=>[x(i),y(n)]),190)).join('')+
- A.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.4" fill="${colors[0]}" stroke="var(--paper)" stroke-width="1.5"/>${i%(width<450?5:3)?'':`<text text-anchor="middle" x="${x(i)}" y="213">${(i+1)*4}</text>`}<rect x="${x(i)-(end-36)/30}" y="0" height="200" width="${(end-36)/15}" fill="transparent"><title>Queries ${4*i+1}â€“${4*i+4} Â· ${label} Â· Router ${v.toFixed(3)} Â· GPT-4 ${B[i].toFixed(3)}</title></rect>`).join('')
+ A.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.4" fill="${colors[0]}" stroke="var(--paper)" stroke-width="1.5"/>${i%(width<450?5:3)?'':`<text text-anchor="middle" x="${x(i)}" y="213">${(i+1)*4}</text>`}<rect x="${x(i)-(end-36)/30}" y="0" height="200" width="${(end-36)/15}" fill="transparent"><title>Queries ${4*i+1}–${4*i+4} · ${label} · Router ${v.toFixed(3)} · GPT-4 ${B[i].toFixed(3)}</title></rect>`).join('')
 }
 new ResizeObserver(plot).observe(main)
+const usd = n => n == null ? 'Unknown' : '$'+Number(n).toFixed(8)
+function usagePanel(m){
+ const pct=m.hit_rate==null?'—':(100*m.hit_rate).toFixed(1)+'%'
+ const duration=g=>[g.p50_ms,g.p95_ms,g.p99_ms].map(n=>n==null?'—':Number(n).toFixed(1)).join(' / ')
+ const facts=[['Requests',m.requests],['Failures',m.failures],['Provider calls',m.provider_calls],
+  ['Judge calls',m.judge_calls],['Cache hit rate',pct],[m.unpriced_calls?'Known subtotal':'Est. token cost',usd(m.known_usd)],
+  ['Est. avoided',usd(m.avoided_usd)],['Unpriced calls',m.unpriced_calls]]
+ const totals=Object.entries(m.by_model).map(([name,v])=>[esc(name),esc(v.calls),esc(v.input_tokens??'Unknown'),esc(v.output_tokens??'Unknown'),usd(v.known_usd)+(v.unpriced_calls?' (partial)':''),duration(v)])
+ return '<dl>'+facts.map(([key,v])=>'<div><dt>'+key+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>'+
+  '<p>Request latency in ms (p50 / p95 / p99) · Fresh '+duration(m.fresh)+' · Cached '+duration(m.cached)+'</p>'+
+  (totals.length?table(['Provider / model','Calls','Input tokens','Output tokens','Est. USD','Call ms (p50 / p95 / p99)'],totals):'')+
+  '<small>Last '+esc(m.window)+' requests in this API process. Standard rates as of '+esc(m.price_date)+'. Estimates exclude account credits and discounts.</small>'
+}
+async function refreshUsage(){
+ const panel=$('#usage-panel'), button=$('#usage-refresh')
+ button.disabled=true
+ try{
+  const m=await request('metrics')
+  panel.innerHTML=m.requests?usagePanel(m):'<p>No requests yet. Generate an answer in Ask Orchestrix to see usage here.</p>'
+ }catch{
+  panel.textContent='Live metrics unavailable. Connect the API in Settings and refresh.'
+ }finally{button.disabled=false}
+}
 function dashboard(){
  const s=data.global_summary[strategy]
  const tiers=Object.entries(s.tier_distribution)
  const counts=Object.entries(s.model_counts).sort((a,b)=>b[1]-a[1])
  main.innerHTML=heading('MT-Bench and MMLU predictions compared with GPT-4.',strategySelect()+'<a class="primary" style="padding:10px 16px;border-radius:9px" href="#studio">'+icon('plus')+' New prompt</a>')+
  '<div class="grid">'+card(0,'activity','Queries scored',rows.length,'Across two datasets',groups(r=>1).map((_,i)=>4*i+4))+
- card(1,'cost','Cost reduction',s.cost_reduction_pct+'%','vs. GPT-4 estimate',groups(r=>1-chosen(r).cost_factor))+
+ card(1,'cost','Predicted cost reduction',s.cost_reduction_pct+'%','vs. GPT-4 estimate',groups(r=>1-chosen(r).cost_factor))+
  card(2,'quality','Quality retained',s.quality_retention_pct+'%','vs. GPT-4 score',groups(r=>chosen(r).overall_quality/r.baselines.gpt_4.overall))+
  card(3,'models','Avg. tokens',s.avg_tokens,'Predicted per query',groups(r=>chosen(r).predicted_tokens))+
  `</div><div class="charts"><section><div class="flex between"><h2>Score comparison</h2><select aria-label="Chart metric" id="metric">${options({quality:'Quality',cost:'Cost factor'},metric)}</select></div>
  <div class="legend"><span><i class="dot" style="--c:${colors[0]}"></i>${strategies[strategy]}</span><span><i class="dot" style="--c:${colors[1]}"></i>GPT-4 baseline</span></div>
- <svg class="plot" role="img" aria-label="Router and GPT-4 predictions averaged over groups of four queries"></svg><small>Query number Â· Mean of four prompts per point</small></section>
+ <svg class="plot" role="img" aria-label="Router and GPT-4 predictions averaged over groups of four queries"></svg><small>Query number · Mean of four prompts per point</small></section>
  <section class="mix"><h2>Routing by tier</h2><div class="segments">${tiers.map(([k,n],i)=>`<span style="background:${colors[i]};flex:${n}" title="${esc(k)}: ${n}"></span>`).join('')}</div>
  ${tiers.map(([k,n],i)=>`<div class="tier"><i class="dot" style="--c:${colors[i]}"></i>${esc(k)}<b>${n}</b><small>${(100*n/rows.length).toFixed(1)}%</small></div>`).join('')}
  <div class="eyebrow">Most selected models</div>
  ${counts.slice(0,3).map(([name,n],i)=>`<div class="rank"><span class="index">0${i+1}</span>${esc(pretty(name))}<b>${n}</b></div>`).join('')}</section></div>
- <section><div class="flex between"><h2>Benchmark queries</h2><a class="link" href="#log">View all â†’</a></div><p>Saved ${esc(data.timestamp.slice(0,10))} Â· Predicted scores and costs</p><div id="list"></div></section>`
+ <section id="live"><div class="flex between"><h2>Live API usage</h2><button id="usage-refresh">Refresh</button></div>
+   <div id="usage-panel" aria-live="polite">Checking usage…</div></section>
+   <section><div class="flex between"><h2>Benchmark queries</h2><a class="link" href="#log">View all →</a></div><p>Saved ${esc(data.timestamp.slice(0,10))} · Predicted scores and costs</p><div id="list"></div></section>`
  $('#metric').onchange=e=>{metric=e.target.value;plot()}
  plot()
  listing(rows.slice(0,5))
+ main.querySelector('.heading').after($('#live'))
+ $('#usage-refresh').onclick=refreshUsage
+ refreshUsage()
 }
 function listing(items){
  $('#list').innerHTML=items.length?table(['Prompt','Dataset','Selected model','Quality','Cost factor','Details'],items.map(r=>{
@@ -161,7 +191,7 @@ function listing(items){
  })):'<p>No matching queries.</p>'
  $('#list').onclick=e=>{
   const r=rows[e.target.dataset.row]
-  if(r)modal(r.benchmark+' Â· '+r.category,'<pre>'+esc(r.prompt)+'</pre>'+table(['Strategy','Model','Quality','Cost factor'],Object.entries(r.strategies).map(([k,v])=>[strategies[k],esc(pretty(v.selected_model)),v.overall_quality,v.cost_factor])))
+  if(r)modal(r.benchmark+' · '+r.category,'<pre>'+esc(r.prompt)+'</pre>'+table(['Strategy','Model','Quality','Cost factor'],Object.entries(r.strategies).map(([k,v])=>[strategies[k],esc(pretty(v.selected_model)),v.overall_quality,v.cost_factor])))
  }
 }
 function logPage(){
@@ -189,9 +219,9 @@ function settings(){
   strategy=$('#strategy').value
   Object.assign(prefs,{temperature:+$('#temp').value,max_tokens:+$('#tokens').value,use_cache:$('#cache').checked})
   const status=$('[role=status]')
-  status.textContent='Checkingâ€¦'
+  status.textContent='Checking…'
   await health()
-  status.textContent='Settings saved Â· '+$('#health').textContent
+  status.textContent='Settings saved · '+$('#health').textContent
  }
  $('#clear').onclick=async()=>{
   if(!confirm('Delete all cached responses at '+api+'?'))return
@@ -207,26 +237,34 @@ function scores(predictions){
  return '<h2>Model ranking</h2><p>Sorted by composite utility, highest first.</p>'+sorted.slice(0,5).map((m,i)=>`<div class="rank"><span class="index">0${i+1}</span>${esc(pretty(m.model_name))}<div class="bar"><div style="width:${Math.max(0,m.composite_score)*100/max}%"></div></div><b>${m.composite_score.toFixed(3)}</b></div>`).join('')+'<details><summary>All scores ('+sorted.length+' models)</summary>'+table(keys.map(pretty),sorted.map(m=>keys.map(k=>esc(typeof m[k]==='number'?Number(m[k].toFixed(3)):m[k]))))+'</details>'
 
 }
-const drafts={}, outputs={}
+const drafts={}, outputs={}, busy=new Set()
 function work(){
  const key=page, retry=key==='retry', compare=key==='compare'
- const samples={Reasoning:'Two trains travel toward each other at 60 and 90 km/h from stations 300 km apart. When and where do they meet?',Coding:'Write a Python Fibonacci function using memoization.',Writing:'Write a cyberpunk detective monologue set in Neo-Kyoto.',Explanation:'Explain self-attention using a simple example.'}
-
- main.innerHTML=heading(compare?'Rank candidate models without generating a response.':retry?'Run self-correction and inspect rejected models.':'Route a prompt automatically or select a model.',retry?'':strategySelect())+
- `<form class="stack"><section class="stack composer"><div class="flex wrap"><small>Examples</small>${Object.keys(samples).map(s=>'<button type="button">'+s+'</button>').join('')}</div>
- <label>Prompt<textarea required placeholder="What would you like to ask?">${esc(drafts[key])}</textarea></label>
- <div class="flex between wrap">${retry?'<label>Maximum retries<input required type="number" min="1" max="5" value="3"></label>':compare?'<span>Predictions only</span>':'<select aria-label="Model override" id="override">'+targetOptions()+'</select>'}
- <button class="primary" type="submit">${compare?'Evaluate models':retry?'Run retry loop':'Generate response'} â†’</button></div></section></form><div id="output" aria-live="polite" class="stack">${outputs[key]||''}</div>`
+ const samples={'Learn a concept':'Explain binary search using a sorted list of five numbers.', 'Write code':'Write a C++ function to find the first repeated number in an array.', 'Solve a problem':'What is 37 times 19? Give just the integer.'}
+ const title=compare?'Compare models':retry?'Inspect retries':'What would you like to ask?'
+ const subtitle=compare?'See predicted scores without generating an answer.':retry?'See which models tried to answer your question.':'Orchestrix picks a model and checks the answer for you.'
+ const tools=retry?'<label>Maximum retries<input required type="number" min="1" max="5" value="3"></label>':compare?strategySelect():'<label>Model<select id="override">'+targetOptions()+'</select></label><label>Strategy'+strategySelect()+'</label>'
+ main.innerHTML=`<div class="desk"><h1>${title}</h1><p>${subtitle}</p>
+ <form><section class="composer"><textarea required aria-label="Your question" placeholder="Type your question here…">${esc(drafts[key])}</textarea>
+ <div class="flex between wrap toolbar"><button type="button" id="reset">Clear</button><button class="primary" type="submit">${compare?'Compare models':retry?'Run check':'Ask Orchestrix'} ${icon('send')}</button></div></section>
+ <div class="examples">${Object.keys(samples).map(k=>'<button type="button">'+k+'</button>').join('')}</div>
+ <details class="controls"><summary>${retry?'Retry settings':'Model settings'}</summary><div class="flex wrap">${tools}</div></details>
+ </form><div id="output" aria-live="polite" class="stack">${outputs[key]||''}</div></div>`
  const input=$('textarea'), button=$('[type=submit]'), output=$('#output')
+ button.disabled=busy.has(key)
  input.oninput=()=>drafts[key]=input.value
- document.querySelectorAll('main button[type=button]').forEach(b=>b.onclick=()=>{input.value=samples[b.textContent];input.oninput();input.focus()})
+ input.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();if(!busy.has(key))input.form.requestSubmit()}}
+ $('#reset').onclick=()=>{input.value='';input.oninput();if(!busy.has(key))outputs[key]=output.innerHTML='';input.focus()}
+ document.querySelectorAll('.examples button').forEach(b=>b.onclick=()=>{input.value=samples[b.textContent];input.oninput();input.focus()})
  $('main form').onsubmit=async e=>{
   e.preventDefault()
   const prompt=input.value.trim()
   if(!prompt)return input.focus()
   const payload=retry?{prompt,max_retries:+$('main input').value,use_cache:prefs.use_cache}:compare?{prompt,strategy}:{prompt,strategy,...prefs,force_model:$('#override').value||null}
+  if(busy.has(key))return
+  busy.add(key)
   button.disabled=true
-  output.innerHTML='<section>Running evaluationâ€¦</section>'
+  outputs[key]=output.innerHTML='<section>Working on your question…</section>'
   try{
    const d=await request(retry?'ask':compare?'predict-scores':'route',payload)
    const ranks=d.predictions||d.model_predictions
@@ -236,8 +274,13 @@ function work(){
     $('#output').scrollIntoView({block:'start'})
    }
   }catch(error){
-   output.innerHTML='<section><h2>Request failed</h2><pre>'+esc(error.message)+'</pre><a class="link" href="#settings">Check API settings â†’</a></section>'
-  }finally{button.disabled=false;health()}
+   const message=error instanceof TypeError?'Could not reach the API. Start the backend or check its address in Settings.':error.message
+   outputs[key]='<section><h2>Request failed</h2><pre>'+esc(message)+'</pre><a class="link" href="#settings">Check API settings →</a></section>'
+  }finally{
+   busy.delete(key)
+   if(page===key){$('#output').innerHTML=outputs[key]; $('[type=submit]').disabled=false}
+   health()
+  }
  }
 }
 function switchPage(){
@@ -263,7 +306,7 @@ function navigate(){
 function render(){
  closeMenu()
  page=location.hash.slice(1)
- if(!Object.hasOwn(pages,page))page='dashboard'
+ if(!Object.hasOwn(pages,page))page='studio'
  $('#current').textContent=pages[page]
  const previous=history.state?.previousPage
  const action=previous?'Back to '+pages[previous]:page==='dashboard'?'Switch page':'Go to Dashboard'

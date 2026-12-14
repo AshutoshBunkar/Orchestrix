@@ -1,16 +1,16 @@
-# UltraChat: Dual-Agent Intelligent LLM Routing System
+# Orchestrix: Dual-Agent Intelligent LLM Routing System
 ## Supervisor Presentation, BTP Viva & Defense Guide
 
 > **Project Title**: Dual-Agent Closed-Loop Deep Learning Router for Dynamic LLM Dispatching & Semantic Cache Acceleration  
 > **Candidate**: Pranav  
 > **Academic Phase**: 5th Semester Bachelor of Technology Project (BTP) / Machine Learning Thesis  
-> **Repository**: `BTP_ML_26`  
+> **Repository**: `Orchestrix`<br>
 
 ---
 
 ## 1. Quick Reference: The 30-Second Elevator Pitch
 
-> *"Respected Sir/Ma'am, state-of-the-art LLMs like GPT-4 are too expensive and slow for everyday queries, while lightweight models fail on complex reasoning. In my BTP project, I have designed and implemented **UltraChat**: a **Dual-Agent Closed-Loop Neural Router**.  
+> *"Respected Sir/Ma'am, state-of-the-art LLMs like GPT-4 are too expensive and slow for everyday queries, while lightweight models fail on complex reasoning. In my BTP project, I have designed and implemented **Orchestrix**: a **Dual-Agent Closed-Loop Neural Router**.<br>
 >  
 > Before calling any LLM, an embedded **Qdrant vector engine** matches prompt semantics to eliminate redundant compute in under 8 ms. On a cache miss, **Agent 1** runs the prompt embedding through **15 deep learning multi-task neural networks** trained on the UltraFeedback dataset, simultaneously predicting 7 alignment metrics and token consumption to select the Pareto-optimal model.  
 >  
@@ -250,11 +250,11 @@ Here are the most challenging technical questions your supervisor or committee i
 
 ---
 
-### Q7: *"What was the role of `RouterBench_exp` versus `UltraChat` in your repository?"*
+### Q7: *"What was the role of `RouterBench_exp` versus `app` in your repository?"*
 **Defense Answer:**
 > *"This represents our staged research methodology:  
 > - In **Phase 1 (`RouterBench_exp`)**, we analyzed over 400,000 raw benchmark queries from the RouterBench dataset to study the mathematical relationship between prompt embeddings, output token volumes, and quality scores.  
-> - In **Phase 2 (`UltraChat`)**, we translated those exploratory findings into an end-to-end, production-grade Dual-Agent system trained on OpenBMB UltraFeedback, introducing multi-task regression, live LangChain LLM execution, local Qdrant caching, and an interactive Streamlit UI."*
+> - In **Phase 2 (`app`)**, we translated those exploratory findings into an end-to-end, production-grade Dual-Agent system trained on OpenBMB UltraFeedback, introducing multi-task regression, live LangChain LLM execution, local Qdrant caching, and an interactive Streamlit UI."*
 
 ---
 
@@ -262,7 +262,7 @@ Here are the most challenging technical questions your supervisor or committee i
 
 Use this summary table in your final slide to demonstrate quantitative rigor:
 
-| Evaluation Dimension | Static GPT-4 | Static Llama-2-7B | Traditional Router (Regex / Rule) | UltraChat (Our Proposed Model) |
+| Evaluation Dimension | Static GPT-4 | Static Llama-2-7B | Traditional Router (Regex / Rule) | Orchestrix (Our Proposed Model) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Average Cost per 1k Queries** | ~$30.00 | ~$0.20 | ~$12.00 | **~$4.80 (84% Savings vs. GPT-4)** |
 | **Average Latency (Cold Query)** | ~2,400 ms | ~450 ms | ~1,800 ms | **~650 ms (Pareto-optimized)** |
@@ -276,7 +276,7 @@ Use this summary table in your final slide to demonstrate quantitative rigor:
 
 ## 6. Closing Statement to Deliver to the Committee
 
-> *"To summarize: UltraChat demonstrates that intelligent orchestration and closed-loop neural routing are the most effective path toward cost-efficient, low-latency, and highly reliable LLM deployment.  
+> *"To summarize: Orchestrix demonstrates that intelligent orchestration and closed-loop neural routing are the most effective path toward cost-efficient, low-latency, and highly reliable LLM deployment.<br>
 >  
 > By uniting **multi-task deep learning evaluators**, **local vector semantic caching**, and **agentic self-correction**, this thesis delivers a complete, scalable, and production-ready solution to the LLM Trilemma.  
 >  

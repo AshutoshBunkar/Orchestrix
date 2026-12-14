@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     APP_NAME: str = "Orchestrix API"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
+    PUBLIC_DEMO: bool = False
+    MINILM_DIR: str = str(BASE_DIR / "minilm")
+    DAILY_LIMIT: int = 100
 
     # LLM Provider API Keys
     GEMINI_API_KEY: Optional[str] = None

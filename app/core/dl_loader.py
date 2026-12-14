@@ -3,8 +3,10 @@ import glob
 import logging
 from typing import Dict, List, Optional
 import numpy as np
-import tensorflow as tf
+
 from core.config import settings
+if not settings.PUBLIC_DEMO:
+    import tensorflow as tf
 
 logger = logging.getLogger(__name__)
 
@@ -12,7 +14,7 @@ logger = logging.getLogger(__name__)
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 
 
-def build_evaluator_model(embedding_dim: int = 384, hidden_dim: int = 128) -> tf.keras.Model:
+def build_evaluator_model(embedding_dim: int = 384, hidden_dim: int = 128):
     """
     Builds the Multi-Task Deep Learning Evaluator Model architecture
     matching the trained UltraFeedback weights.
@@ -138,4 +140,7 @@ class DeepLearningModelRegistry:
 
 
 def get_dl_registry() -> DeepLearningModelRegistry:
+    if settings.PUBLIC_DEMO:
+        from core.light import registry
+        return registry()
     return DeepLearningModelRegistry.get_instance()

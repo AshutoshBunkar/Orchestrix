@@ -100,6 +100,9 @@ class EmbeddingService:
 
 
 def get_embedding_service() -> EmbeddingService:
+    if settings.PUBLIC_DEMO:
+        from core.light import encoder
+        return encoder()
     return EmbeddingService.get_instance()
 
 

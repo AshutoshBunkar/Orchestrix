@@ -160,3 +160,30 @@ Run `python app/benchmark_evaluator.py` to refresh the local predictions and Mar
 | [app/processing.ipynb](app/processing.ipynb) | Training workflow and local embedding generation. Training also uses datasets, Matplotlib, and Seaborn |
 | [RouterBench_exp](RouterBench_exp) | Earlier regression experiments and their saved artifacts |
 | [docs](docs) | Technical notes, benchmark report, and presentation guide |
+
+## Render Free deployment
+
+The [Blueprint](render.yaml) runs the dashboard and API on one origin with a single Uvicorn worker. Set the two provider secrets in Render. Never commit the local environment file. Only Gemini and Groq generation are included in the compact build.
+
+The build downloads a pinned MiniLM tokenizer and encoder from Hugging Face and checks their SHA-256 hashes. The [NumPy implementation](app/core/light.py) runs the same six transformer layers and 15 evaluator checkpoints without TensorFlow or PyTorch. Local development still uses the original implementations unless PUBLIC_DEMO is enabled.
+
+For a local smoke test, use a separate environment with Python 3.11 and run these commands from the repository root.
+
+```powershell
+python -m pip install -r app/requirements-render.txt
+python app/download_minilm.py
+$env:PUBLIC_DEMO = "true"
+$env:OPENBLAS_NUM_THREADS = "1"
+Push-Location app
+python -m unittest discover -s tests -p test_render.py
+Pop-Location
+```
+
+The smoke test mocks generation. On Render, check the dashboard, /api/v1/health, and memory graph before sharing the URL. Test a fresh prompt and repeat it in the same browser. The secure session cookie requires HTTPS.
+
+### Public demo limits
+
+- Per IP, up to five generation requests per minute and twenty per UTC day. The service defaults to 100 generation requests per UTC day across all users. Scoring allows twenty requests per minute per IP.
+- Two concurrent requests, 16 KiB JSON bodies and a 512-token generation ceiling. Retries and judge calls can consume extra provider quota.
+- The in-memory cache holds at most 256 entries, isolated by browser session. The public service disables cache reset and hides API key names. Usage totals are shared.
+- Cache entries, metrics and limits reset when the process restarts or sleeps. IP limits are best effort behind proxies. Use provider-side quotas and unbilled accounts to bound spending. The application limits alone cannot guarantee zero charges.

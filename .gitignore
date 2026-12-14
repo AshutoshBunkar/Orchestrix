@@ -56,3 +56,4 @@ app/Orchestrix.html
 
 # Raw live benchmark responses
 app/runs/
+app/minilm/

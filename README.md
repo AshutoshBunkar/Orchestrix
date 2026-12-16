@@ -12,6 +12,15 @@ Orchestrix routes prompts to language models, checks their answers and caches ac
 
 **Live generation** uses Gemini and Groq. The **saved benchmark** compares 15 research models using predicted scores and relative costs. The charts describe that fixed dataset. Your prompts contribute to live usage metrics separately.
 
+## Which mode should I use?
+
+| Goal | What to run | What changes |
+| --- | --- | --- |
+| [Explore the dashboard](#explore-the-dashboard-without-api-keys) | `python app/dashboard.py` | Strategy changes recompute the view over the same saved prompts. |
+| [Score a new prompt](#start-the-api) | Start the API with the local encoder available | The router estimates model scores without calling a generation provider. |
+| [Ask a question](#live-generation-and-retries) | Run the dashboard and API with a configured provider | The answer, retry history and cache status belong to that request. |
+| [Compare providers](#live-benchmark) | Preview with `python app/benchmark_live.py` before enabling live calls | A live run consumes provider quota and writes its own results. |
+
 ## Screenshots
 
 These captures show the local dashboard with the API switched off. You can explore the saved results in this mode without provider keys.
@@ -25,6 +34,8 @@ These captures show the local dashboard with the API switched off. You can explo
 ![Balanced strategy showing predicted cost, quality versus GPT-4 and routing by model tier](docs/screenshots/dashboard.png)
 
 ## Quick start
+
+Run the dashboard in one terminal. For live requests, leave it running and open a second terminal in the cloned repository. Check [API health](http://127.0.0.1:8000/api/v1/health) before troubleshooting provider settings.
 
 ### Explore the dashboard without API keys
 

@@ -173,6 +173,9 @@ class SemanticCacheService:
 
 
 def get_semantic_cache() -> SemanticCacheService:
+    if settings.PUBLIC_DEMO:
+        from core.light import cache
+        return cache()
     return SemanticCacheService.get_instance()
 
 

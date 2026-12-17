@@ -32,6 +32,8 @@ async def lifespan(app: FastAPI):
         registry.load_all_weights()
         logger.info(f"Loaded {len(registry.models)} deep learning evaluator models.")
     except Exception as e:
+        if settings.PUBLIC_DEMO:
+            raise
         logger.error(f"Error during startup initialization: {e}")
 
     yield
@@ -47,23 +49,25 @@ app = FastAPI(
         "semantic vector caching with Qdrant, multi-task scoring on UltraFeedback weights, "
         "and automated response evaluation with LangChain guardrails."
     ),
+    docs_url=None if settings.PUBLIC_DEMO else "/docs",
+    openapi_url=None if settings.PUBLIC_DEMO else "/openapi.json",
     lifespan=lifespan
 )
 
-# CORS middleware for frontend / client accessibility
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+if settings.PUBLIC_DEMO:
+    from core.public import configure
+    configure(app)
+else:
+    app.add_middleware(CORSMiddleware,
+                       allow_origins=["http://127.0.0.1:8510", "http://localhost:8510",
+                                      "http://localhost:8501", "http://127.0.0.1:8501"],
+                       allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
 # Register routes
 app.include_router(api_router)
 
 
-@app.get("/", tags=["Root"])
+@app.get("/info" if settings.PUBLIC_DEMO else "/", tags=["Root"])
 def root_info():
     return {
         "title": settings.APP_NAME,

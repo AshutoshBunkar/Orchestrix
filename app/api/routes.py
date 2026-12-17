@@ -5,6 +5,7 @@ from typing import Dict, List
 
 from fastapi import APIRouter, HTTPException, status
 from core.config import settings
+from core.public import visitor
 from services import metrics
 from services.local_checks import solve
 from core.dl_loader import get_dl_registry
@@ -69,9 +70,11 @@ def _dispatch(request):
     strategy = settings.DEFAULT_ROUTING_STRATEGY if ask else request.strategy.value
     temperature = 0.7 if ask else request.temperature
     tokens = 1024 if ask else request.max_tokens or 1024
+    if settings.PUBLIC_DEMO:
+        tokens = min(tokens, 512)
     retries = request.max_retries if ask else settings.MAX_EVALUATOR_RETRIES
     scope = hashlib.sha256(json.dumps([
-        "live-v3", settings.VALIDATION_MODE, bool(settings.GEMINI_API_KEY or settings.GOOGLE_API_KEY), ask, strategy, forced, subset, temperature, tokens, retries,
+        visitor.get(), "live-v3", settings.VALIDATION_MODE, bool(settings.GEMINI_API_KEY or settings.GOOGLE_API_KEY), ask, strategy, forced, subset, temperature, tokens, retries,
         solve(request.prompt) if settings.VALIDATION_MODE == "adaptive" else None,
         settings.VALIDATOR_MODEL, [(k, v.provider, v.model) for k, v in targets.items()]
     ]).encode()).hexdigest()
@@ -208,6 +211,8 @@ async def list_models() -> Dict[str, List[str]]:
 @router.post("/cache/clear", summary="Clear Qdrant semantic vector cache")
 async def clear_cache():
     """Resets the Qdrant semantic cache collection."""
+    if settings.PUBLIC_DEMO:
+        raise HTTPException(403, "Cache reset disabled")
     cache = get_semantic_cache()
     success = cache.clear()
     if not success:
@@ -241,5 +246,5 @@ async def health_check():
         loaded_models=list(registry.models.keys()),
         vector_cache_active=cache.client is not None,
         generation_targets={k: v.model for k, v in generation_targets().items()},
-        available_api_keys=available_keys
+        available_api_keys=[] if settings.PUBLIC_DEMO else available_keys
     )

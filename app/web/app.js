@@ -49,8 +49,9 @@ function theme(dark){
 }
 theme(localStorage.theme==='dark')
 $('#theme').onclick=()=>theme(localStorage.theme!=='dark')
-let api=localStorage.api || 'http://127.0.0.1:8000', strategy='balanced', data, rows=[], models={}, page, limit=0
-const prefs={temperature:0.7,max_tokens:1024,use_cache:true}
+const hosted=location.protocol==='https:' || (location.protocol==='http:' && location.port!=='8510')
+let api=hosted?location.origin:(localStorage.api || 'http://127.0.0.1:8000'), strategy='balanced', data, rows=[], models={}, page, limit=0
+const prefs={temperature:0.7,max_tokens:hosted?512:1024,use_cache:true}
 function modal(title,body){
  $('article').innerHTML='<h2>'+esc(title)+'</h2>'+body
  $('dialog').showModal()
@@ -80,7 +81,7 @@ async function health(){
   }
   btn.textContent='API connected'
   btn.className='ok'
-  btn.onclick=()=>modal('System status',`<p>${esc(h.evaluator_models_loaded)} evaluator models loaded</p><p>Vector cache: ${h.vector_cache_active?'Active':'Inactive'}</p><p>Providers: ${esc(h.available_api_keys?.join(', ')||'None')}</p>`)
+  btn.onclick=()=>modal('System status',`<p>${esc(h.evaluator_models_loaded)} evaluator models loaded</p><p>Vector cache: ${h.vector_cache_active?'Active':'Inactive'}</p><p>Models: ${esc(Object.values(h.generation_targets||{}).join(', ')||'None')}</p>`)
  }catch{
   liveTargets={}
   btn.textContent='API offline'
@@ -222,6 +223,12 @@ function settings(){
   status.textContent='Checking…'
   await health()
   status.textContent='Settings saved · '+$('#health').textContent
+ }
+ if(hosted){
+  $('#clear').hidden=true
+  $('#clear').style.display='none'
+  $('#url').closest('section').hidden=true
+  $('#tokens').max='512'
  }
  $('#clear').onclick=async()=>{
   if(!confirm('Delete all cached responses at '+api+'?'))return

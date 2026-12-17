@@ -1,8 +1,28 @@
 # Orchestrix
 
-**Which language model should answer a prompt?** Orchestrix ranks 15 model candidates, routes a request to a provider, and checks the answer before returning it. The dashboard lets you inspect the ranking, compare strategies, and trace retries.
+[**Try the live demo**](https://orchestrix-mv15.onrender.com/) · [Quick start](#quick-start) · [Benchmark results](#local-scoring-benchmark) · [Technical guide](docs/TECHNICAL_DEEP_DIVE_GUIDE.md)
 
-[Quick start](#quick-start) Â· [Benchmark results](#local-scoring-benchmark) Â· [Technical guide](docs/TECHNICAL_DEEP_DIVE_GUIDE.md) Â· [API routes](app/api/routes.py)
+Orchestrix routes prompts to language models, checks their answers and caches accepted responses. You can inspect which provider answered, follow retries and compare how different routing strategies balance quality and cost.
+
+## Try it in a minute
+
+1. Open **Ask Orchestrix** in the [live demo](https://orchestrix-mv15.onrender.com/) and ask “Why does binary search need a sorted array?”
+2. Expand the routing details below the answer. Send the same prompt again with the same settings to check for a cache hit.
+3. Open **Dashboard** and switch strategies to see how the model choices change across 64 saved MT-Bench and MMLU prompts.
+
+**Live generation** uses Gemini and Groq. The **saved benchmark** compares 15 research models using predicted scores and relative costs. The charts describe that fixed dataset. Your prompts contribute to live usage metrics separately.
+
+## Screenshots
+
+These captures show the local dashboard with the API switched off. You can explore the saved results in this mode without provider keys.
+
+### Ask Orchestrix
+
+![Prompt editor with example prompts and expandable model settings](docs/screenshots/ask.png)
+
+### Routing overview
+
+![Balanced strategy showing predicted cost, quality versus GPT-4 and routing by model tier](docs/screenshots/dashboard.png)
 
 ## Quick start
 
@@ -160,3 +180,38 @@ Run `python app/benchmark_evaluator.py` to refresh the local predictions and Mar
 | [app/processing.ipynb](app/processing.ipynb) | Training workflow and local embedding generation. Training also uses datasets, Matplotlib, and Seaborn |
 | [RouterBench_exp](RouterBench_exp) | Earlier regression experiments and their saved artifacts |
 | [docs](docs) | Technical notes, benchmark report, and presentation guide |
+
+## Render Free deployment
+
+The [Blueprint](render.yaml) runs the dashboard and API on one origin with a single Uvicorn worker. Set the two provider secrets in Render. Never commit the local environment file. Only Gemini and Groq generation are included in the compact build.
+
+The build downloads a pinned MiniLM tokenizer and encoder from Hugging Face and checks their SHA-256 hashes. The [NumPy implementation](app/core/light.py) runs the same six transformer layers and 15 evaluator checkpoints without TensorFlow or PyTorch. Local development still uses the original implementations unless PUBLIC_DEMO is enabled.
+
+For a local smoke test, use a separate environment with Python 3.11 and run these commands from the repository root.
+
+```powershell
+python -m pip install -r app/requirements-render.txt
+python app/download_minilm.py
+$env:PUBLIC_DEMO = "true"
+$env:OPENBLAS_NUM_THREADS = "1"
+Push-Location app
+python -m unittest discover -s tests -p test_render.py
+Pop-Location
+```
+
+The smoke test mocks generation. On Render, check the dashboard, /api/v1/health, and memory graph before sharing the URL. Test a fresh prompt and repeat it in the same browser. The secure session cookie requires HTTPS.
+
+### Public demo limits
+
+- Per IP, up to five generation requests per minute and twenty per UTC day. The service defaults to 100 generation requests per UTC day across all users. Scoring allows twenty requests per minute per IP.
+- Two concurrent requests, 16 KiB JSON bodies and a 512-token generation ceiling. Retries and judge calls can consume extra provider quota.
+- The in-memory cache holds at most 256 entries, isolated by browser session. The public service disables cache reset and hides API key names. Usage totals are shared.
+- Cache entries, metrics and limits reset when the process restarts or sleeps. IP limits are best effort behind proxies. Use provider-side quotas and unbilled accounts to bound spending. The application limits alone cannot guarantee zero charges.
+
+## Branches
+
+| Branch | Purpose |
+| --- | --- |
+| `main` | Start here for the current code, documentation and new work. |
+| `deploy/render` | Render deploys from this branch. Merge tested changes from `main` here when ready to release. |
+| `From-Ashutosh` | Earlier development snapshot retained for reference. |
